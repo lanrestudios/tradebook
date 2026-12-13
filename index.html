@@ -300,7 +300,7 @@ input[type=file]{border:0;border-radius:10px;background:var(--field);padding:8px
 <label>Symbol<select id="fp"></select></label>
 <label>Sort by<select id="so"><option value="new">Newest</option><option value="old">Oldest</option><option value="best">Biggest profit</option><option value="worst">Biggest loss</option></select></label>
 </div><div class="row"><span id="count"></span><button id="csv">Export CSV</button></div><div id="list"></div></section></div>
-<div class="page" id="p-analytics" hidden><h2 class="title">Performance</h2><section><div class="grid"><label>Period<select id="range"><option value="">All time</option><option value="30">Last 30 days</option><option value="month">This month</option><option value="custom">Custom</option></select></label><label>From<input type="date" id="from"></label><label>To<input type="date" id="to"></label><label>Charts show<select id="metric"><option value="net">Net P&amp;L</option><option value="win">Win rate</option></select></label></div></section><section><div class="grid" id="stats2"></div></section><section><h2>Monthly returns</h2><div id="months"></div></section><section><h2>By instrument</h2><div id="bysym"></div></section><section><h2>By trading session</h2><div id="bysess"></div></section><section><h2>By weekday (entry date)</h2><div id="byday"></div></section><section><h2>Buy vs Sell</h2><div id="byside"></div></section><section><h2>By strategy</h2><div id="bysetup"></div></section><p>Tap a bar for details. Sessions use entry time in UTC: Asia 00–07, London 07–12, overlap 12–16, New York 16–21, Late 21–24. Daylight saving is not adjusted.</p><section><h2>By timeframe</h2><div id="bytf"></div></section></div>
+<div class="page" id="p-analytics" hidden><h2 class="title">Performance</h2><section><div class="grid"><label>Period<select id="range"><option value="">All time</option><option value="30">Last 30 days</option><option value="month">This month</option><option value="custom">Custom</option></select></label><label>From<input type="date" id="from"></label><label>To<input type="date" id="to"></label><label>Charts show<select id="metric"><option value="net">Net P&amp;L</option><option value="win">Win rate</option></select></label></div></section><section><div class="grid" id="stats2"></div></section><section><h2>Monthly returns</h2><div id="months"></div></section><section><h2>By instrument</h2><div id="bysym"></div></section><section><h2>By trading session</h2><div id="bysess"></div></section><section><h2>By weekday (entry date)</h2><div id="byday"></div></section><section><h2>Buy vs Sell</h2><div id="byside"></div></section><section><h2>By strategy</h2><div id="bysetup"></div></section><p>Tap a bar for details. Sessions come from the Trading Session you pick on each trade.</p><section><h2>By timeframe</h2><div id="bytf"></div></section></div>
 <div class="page" id="p-psychology" hidden><h2 class="title">Trading Journal and Psychology</h2><section><h2>By feeling</h2><div id="bymood"></div></section><section><h2>Plan discipline</h2><div id="byplan"></div></section><section><h2>Journal entries</h2><div id="journal"></div></section></div>
 <div class="page" id="p-reports" hidden><h2 class="title">Performance Reports</h2><section><div class="row" style="margin:0"><select id="rtype" aria-label="Report type" style="width:auto"><option value="week">Weekly</option><option value="month">Monthly</option><option value="year">Yearly</option></select><span><button id="rprev" aria-label="Previous period">‹</button> <button id="rnext" aria-label="Next period">›</button></span></div><h2 id="rtitle" style="margin:12px 0"></h2><div id="report"></div><div class="row"><button id="rcsv">Export CSV</button><button class="main" id="rpdf">Export PDF</button></div></section></div>
 <div class="page" id="p-score" hidden><h2 class="title">Trading Performance Score</h2><section><label>Period<select id="srange"><option value="">All time</option><option value="30">Last 30 days</option><option value="7">Last 7 days</option></select></label><div id="score"></div></section>
@@ -346,6 +346,7 @@ input[type=file]{border:0;border-radius:10px;background:var(--field);padding:8px
 <label class="line">Symbol:<input name="pair" list="pairs" required placeholder="Choose symbol" autocomplete="off"><button type="button" class="ico" id="find" aria-label="Search symbols">⌕</button></label>
 <label class="line">Trade Date:<input type="date" name="date" required><input type="time" name="time" aria-label="Trade time"></label>
 <label>Timeframe<select name="tf"><option value="">Not set</option></select></label>
+<label>Trading Session<select name="session"><option value="">Not specified</option><option>Asian Session</option><option>London Session</option><option>New York Session</option></select></label>
 <div class="row" id="tfadd" hidden style="justify-content:flex-start;margin:-6px 0 14px"><input id="tfnew" placeholder="New timeframe, e.g. H2" maxlength="8" autocomplete="off" aria-label="New timeframe" style="flex:1;width:auto"><button type="button" class="main" id="tfgo">Add</button><button type="button" id="tfx">Cancel</button></div>
 <label>Strategy<select name="strat"><option value="">None</option></select></label><p id="rules"></p>
 <label>Trade Setup<input name="setup"></label>
@@ -384,7 +385,7 @@ input[type=file]{border:0;border-radius:10px;background:var(--field);padding:8px
 <script>
 const $=id=>document.getElementById(id),f=$('f'),af=$('af'),F=k=>f.elements[k];
 const KEYS=[
-'account','status','date','time','pair','dir','lots','entry','sl','tp','exit','risk','pnl','setup','mood','plan','notes','feel','review','tf','how','closedAt','strat'];
+'account','status','date','time','pair','dir','lots','entry','sl','tp','exit','risk','pnl','setup','mood','plan','notes','feel','review','tf','how','closedAt','strat','session'];
 const DEF=['XAU/USD','XAG/USD','EUR/USD','GBP/USD','GBP/JPY','USD/JPY','GER40','US30','NAS100','SPX500','JP225','BTC/USD','ETH/USD'];
 let trades=[],meta=[],col=null,mcol=null,dl=null,assets=null,editing=null,editAcc=null,shots=[],removed=[],view=new Date(),armed=null,cur='main',stamped=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -483,7 +484,7 @@ function renderNow(){
   const line=(k,v)=>v?`<p><b>${k}:</b> ${esc(v)}</p>`:'';
   const pics=(k,a)=>a?.length?`<p><b>${k}:</b></p><div class="shots">${a.map(i=>`<a href="/_blob/${esc(i)}" target="_blank"><img src="/_blob/${esc(i)}" alt="${k}" loading="lazy" decoding="async"></a>`).join('')}</div>`:'';
   const entry=t=>line('Opened',stamp(t))+line('Entry',t.entry)+line('Stop loss',t.sl)+line('Take profit',t.tp)+line('Lot size',t.lots)
-    +line('Risk',+t.risk?money(+t.risk)+' ('+pct(+t.risk,before[t.id])+')':'')+line('Strategy',t.setup)+line('Timeframe',t.tf)
+    +line('Risk',+t.risk?money(+t.risk)+' ('+pct(+t.risk,before[t.id])+')':'')+line('Strategy',t.setup)+line('Timeframe',t.tf)+line('Session',session(t))
     +line('Idea',t.notes)+line('Feeling',[t.mood,t.feel].filter(Boolean).join('. '))+line('Followed plan',t.plan||'Not recorded')+pics('Before screenshot',t.shots);
   const buttons=t=>`${t.status==='Closed'?`<button data-r="${esc(t.id)}">${armed==='r'+t.id?'Tap again: clears exit and P&L':'Move back to open'}</button> `:''}<button data-m="${esc(t.id)}">Log mistake</button> <button data-e="${esc(t.id)}">Edit</button> <button data-d="${esc(t.id)}">${armed===t.id?'Tap again to delete':'Delete'}</button>`;
   const box=(t,head,body)=>`<details class="t" data-id="${esc(t.id)}" ${open.has(t.id)?'open':''} style="border-radius:0;border-width:1px 0 0;margin:8px 0 0;padding:8px 0"><summary>${head}</summary><div class="body">${body}</div></details>`;
@@ -539,7 +540,7 @@ function renderNow(){
   if(on('closed'))$('closed').innerHTML=newest.map(full).join('')||none('No closed trades yet. Close an open trade to see it here.');
   if(on('dashboard'))$('recent').innerHTML=newest.slice(0,5).map(t=>`<div class="t row"><span>${esc(day(t))} ${esc(t.pair)}</span><span class="${cls(+t.pnl)}">${money(+t.pnl)}</span></div>`).join('')||none('Nothing closed yet.');
   const table=(head,body)=>`<div class="scroll"><table class="stack"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${body.map(x=>`<tr>${x.map((v,i)=>`<td data-l="${head[i]}">${v}</td>`).join('')}</tr>`).join('')}</table></div>`;
-  if(on('history'))$('list').innerHTML=rows.length?table(['Closed','Symbol','Side','P&amp;L','R','Balance after'],rows.map(t=>[esc(t.closedAt?t.closedAt.replace('T',' '):t.date),esc(t.pair),esc(t.dir),`<span class="${cls(+t.pnl)}">${money(+t.pnl)}</span>`,+t.risk>0?(t.pnl/t.risk).toFixed(2):'–',money(before[t.id]+ +t.pnl)])):none('No closed trades match.');
+  if(on('history'))$('list').innerHTML=rows.length?table(['Closed','Symbol','Side','Session','P&amp;L','R','Balance after'],rows.map(t=>[esc(t.closedAt?t.closedAt.replace('T',' '):t.date),esc(t.pair),esc(t.dir),esc(session(t)),`<span class="${cls(+t.pnl)}">${money(+t.pnl)}</span>`,+t.risk>0?(t.pnl/t.risk).toFixed(2):'–',money(before[t.id]+ +t.pnl)])):none('No closed trades match.');
   const group=(id,key)=>{const g={};c.forEach(t=>(g[key(t)||'Not set']??=[]).push(t));
     $(id).innerHTML=c.length?table(['Name','Trades','Win rate','Net'],Object.entries(g).map(([k,v])=>{const n=sum(v.map(t=>+t.pnl));return[esc(k),v.length,Math.round(v.filter(t=>result(t)==='Win').length/v.length*100)+'%',`<span class="${cls(n)}">${money(n)}</span>`]})):none('Close a trade to see this.')};
   if(on('analytics'))group('bytf',t=>t.tf);if(on('psychology')){group('bymood',t=>t.mood);group('byplan',t=>t.plan==='Yes'?'Followed plan':t.plan==='No'?'Broke plan':'Not recorded')}
@@ -647,7 +648,7 @@ const stamp=t=>t.date+(t.time?' '+t.time:'');
 const unused=ids=>ids.filter(i=>!trades.some(t=>[...(t.shots||[]),...(t.after||[])].includes(i))).forEach(i=>assets?.delete(i).catch(()=>{}));
 const plays=()=>meta.filter(m=>m.type==='play');
 const stratName=t=>plays().find(x=>x.id===t.strat)?.name||t.setup;
-function session(t){if(!t.time)return'No time saved';const h=new Date(t.date+'T'+t.time).getUTCHours();return h<7?'Asia':h<12?'London':h<16?'London/NY overlap':h<21?'New York':'Late'}
+function session(t){return t.session||'Not specified'}
 const weekday=t=>['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date(t.date+'T12:00').getDay()];
 const rrAmt=(t,r)=>+t.rrPlan>0?{slUsd:r>0?String(r):'',tpUsd:rrTp(r,+t.rrPlan)>0?String(rrTp(r,+t.rrPlan)):''}:{};
 const rrOf=t=>+t.entry&&+t.sl&&+t.tp&&+t.entry!==+t.sl?Math.abs(t.tp-t.entry)/Math.abs(t.entry-t.sl):null;
@@ -660,7 +661,7 @@ function period(off){const d=new Date(today()+'T12:00'),week=$('rtype').value===
   return[iso(new Date(d.getFullYear(),d.getMonth()+off,1,12)),iso(new Date(d.getFullYear(),d.getMonth()+off+1,0,12))]}
 function summary(list){
   const sum=x=>x.reduce((a,b)=>a+b,0),w=list.filter(t=>result(t)==='Win'),l=list.filter(t=>result(t)==='Loss'),by=[...list].sort((a,b)=>b.pnl-a.pnl);
-  const top=key=>{const g={};list.forEach(t=>{const k=key(t);if(k!=='No time saved')g[k]=(g[k]||0)+ +t.pnl});const e=Object.entries(g).sort((a,b)=>b[1]-a[1])[0];return e&&e[1]>0?`${e[0]} (${money(e[1])})`:'–'};
+  const top=key=>{const g={};list.forEach(t=>{const k=key(t);if(k!=='Not specified')g[k]=(g[k]||0)+ +t.pnl});const e=Object.entries(g).sort((a,b)=>b[1]-a[1])[0];return e&&e[1]>0?`${e[0]} (${money(e[1])})`:'–'};
   const ids=new Set(list.map(t=>t.id)),m={};meta.filter(x=>x.type==='miss'&&ids.has(x.trade)).forEach(x=>m[x.kind]=(m[x.kind]||0)+1);const mk=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];
   const tr=t=>t?`${money(+t.pnl)} ${t.pair}`:'–';
   return[['Total trades',list.length],['Winning trades',w.length],['Losing trades',l.length],['Win rate',list.length?Math.round(w.length/list.length*100)+'%':'–'],['Net P&L',money(sum(list.map(t=>+t.pnl)))],
