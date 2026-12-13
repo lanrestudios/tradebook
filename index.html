@@ -1,0 +1,1121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0b0d17">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="firebase-adapter.js"></script>
+<style id="ddstyle">
+/* Modern dropdowns */
+.dd{position:relative;display:block;margin-top:3px;-webkit-tap-highlight-color:transparent}
+.dd.auto{display:inline-block;width:auto;vertical-align:middle}
+.dd>select.dd-native{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;pointer-events:none}
+.dd-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:9px 12px;text-align:left;font:inherit;font-size:15px;font-weight:500;line-height:1.3;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.28);cursor:pointer;touch-action:manipulation;transition:border-color .15s,box-shadow .18s,background .15s,transform .12s}
+.dd.auto .dd-btn{width:auto;min-width:96px}
+.dd-btn:hover{filter:none;border-color:color-mix(in srgb,var(--acc) 65%,var(--line));background:color-mix(in srgb,var(--acc) 5%,var(--bg))}
+.dd-btn:active{transform:scale(.99)}
+.dd-btn:focus-visible,:is(.dd,.dd-host).open .dd-btn{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 24%,transparent)}
+.dd-btn:disabled{opacity:.5;cursor:not-allowed}
+.dd-val{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-btn.ph .dd-val{color:var(--mute)}
+.dd-chev{width:16px;height:16px;flex:none;display:block;color:var(--mute);transition:transform .22s cubic-bezier(.2,.8,.2,1),color .15s}
+:is(.dd,.dd-host).open .dd-chev{transform:rotate(180deg);color:var(--acc)}
+.dd-menu{--dy:-6px;display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:70;min-width:100%;width:max-content;max-width:min(92vw,420px);max-height:280px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;margin:0;padding:6px;text-align:left;font-size:15px;font-weight:500;line-height:1.3;color:var(--ink);background:color-mix(in srgb,var(--card) 90%,#fff);border:1px solid color-mix(in srgb,var(--line) 65%,var(--acc));border-radius:14px;box-shadow:0 16px 36px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.3);transform-origin:top center}
+:is(.dd,.dd-host).up .dd-menu{--dy:6px;top:auto;bottom:calc(100% + 6px);transform-origin:bottom center}
+:is(.dd,.dd-host).open .dd-menu{display:block;animation:ddIn .17s cubic-bezier(.2,.8,.2,1)}
+:is(.dd,.dd-host).closing .dd-menu{display:block;animation:ddOut .12s ease forwards;pointer-events:none}
+@keyframes ddIn{from{opacity:0;transform:translateY(var(--dy)) scale(.97)}to{opacity:1;transform:none}}
+@keyframes ddOut{to{opacity:0;transform:translateY(var(--dy)) scale(.97)}}
+.dd-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:10px 12px;border-radius:9px;color:var(--ink);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:background .12s,transform .1s}
+.dd-opt+.dd-opt{margin-top:2px}
+.dd-opt.ph{color:var(--mute)}
+.dd-opt:hover,.dd-opt.act{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.dd-opt:active{background:color-mix(in srgb,var(--acc) 28%,transparent);transform:scale(.985)}
+.dd-opt[aria-selected=true]{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--ink);font-weight:600}
+.dd-opt[aria-disabled=true]{opacity:.38;pointer-events:none}
+.dd-tick{width:16px;height:16px;flex:none;display:block;fill:none;stroke:var(--acc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.dd-host{position:relative}
+.dd-menu.sym{right:0;width:auto;max-width:none;max-height:240px}
+@media (prefers-reduced-motion:reduce){.dd-menu,.dd-chev,.dd-btn,.dd-opt{animation:none!important;transition:none!important}}
+/* Modern quick-pick chips (risk % and reward ratio) */
+#f .chips button{min-height:34px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--acc) 7%,var(--bg));border:1px solid var(--line);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s,box-shadow .18s,transform .12s}
+#f .chips button:hover{filter:none;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,var(--bg))}
+#f .chips button:active{transform:scale(.95)}
+#f #rrchips button[aria-pressed=true],#f #riskchips button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 28%,var(--bg));border-color:var(--acc);color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 16%,transparent)}
+#f #rrchips input{border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--acc) 7%,var(--bg));padding:6px 14px;min-height:34px;transition:border-color .15s,box-shadow .18s}
+#f #rrchips input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+</style>
+<title>Tradebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#191919;--card:#262626;--ink:#f2f2f2;--mute:#a8a8a8;--line:#4a4a4a;--up:#69e6a8;--down:#ff5a52;--acc:#2196f3;color-scheme:dark;box-sizing:border-box}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:760px;margin:auto;padding:16px}
+h1{font-size:24px;margin:4px 0}h2{font-size:16px;margin:0 0 10px}
+section,details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+summary{font-weight:600;cursor:pointer;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-size:13px;color:var(--mute)}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;margin-top:3px}
+button{font:inherit;font-weight:500;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:8px 14px;cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--card)}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:10px}
+.stat b{display:block;font-size:21px}.stat span{font-size:13px;color:var(--mute)}
+.up{color:var(--up)}.down{color:var(--down)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:11px}
+.cal div{min-height:44px;border:1px solid var(--line);border-radius:5px;padding:2px;overflow:hidden}
+.cal .h{min-height:0;border:0;color:var(--mute)}
+.cal .up{background:color-mix(in srgb,var(--up) 18%,transparent)}
+.cal .down{background:color-mix(in srgb,var(--down) 18%,transparent)}
+.t{border-top:1px solid var(--line);padding:10px 0}
+.t .row{margin:0}.t p{margin:4px 0;color:var(--mute);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.t button{font-size:13px;padding:4px 10px}
+svg{width:100%;height:130px;display:block}
+#note{font-size:13px;color:var(--mute);margin:0}
+.tabs{display:flex;gap:6px;margin:10px 0}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+[hidden]{display:none!important}textarea{resize:vertical}
+.t summary{color:var(--ink);font-weight:500}.t .body p{margin:6px 0}
+.shots{display:flex;gap:6px;flex-wrap:wrap}.shots img{width:110px;height:80px;object-fit:cover;border:1px solid var(--line);border-radius:6px}
+h3{font-size:14px;margin:14px 0 6px}#check{font-size:13px;list-style:none;padding:0}
+.title{font-size:19px;margin:14px 0 0}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute);font-weight:500}
+progress{width:100%;height:10px;accent-color:var(--acc)}
+.bar{display:flex;align-items:center;gap:14px}.bar h2{font-size:22px;font-weight:500}
+.ico{border:0;background:none;font-size:28px;padding:2px 8px}
+#f label{color:var(--ink);font-size:16px;margin-bottom:14px}
+#f input:not([type=radio]),#f select{border:0;border-bottom:1px solid var(--mute);border-radius:0;background:transparent}
+#f .line{display:flex;align-items:center;gap:10px}#f .line input{flex:1;min-width:0;font-size:20px;text-align:center}
+#shots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+#shots button{height:90px;border:0;background:none;padding:0;position:relative}#shots img{width:100%;height:100%;object-fit:cover;border-radius:6px}#shots b{position:absolute;top:2px;right:4px;background:#000a;border-radius:4px;padding:0 6px}
+.seg{display:flex;border:1px solid var(--acc);border-radius:6px;overflow:hidden;margin:0 14px 18px}.seg label{flex:1;position:relative;margin:0!important}.seg input{position:absolute;opacity:0}
+.seg span{display:block;text-align:center;padding:10px;background:#fff;color:var(--acc)}.seg input:checked+span{background:var(--acc);color:#fff}.seg input:focus-visible+span{outline:2px solid #fff;outline-offset:-4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;align-items:end}
+.rr{display:grid;grid-template-columns:1fr 1fr;text-align:center}.rr div+div{border-left:1px solid var(--ink)}.rr h3{font-size:18px;margin:0}.rr p{margin:4px 0;font-size:17px}
+#ratio{text-align:center;font-weight:600}
+button.wide{display:block;width:100%;margin:12px 0;padding:13px;background:transparent}button.blue{border-color:var(--acc)}
+button.submit{background:var(--acc);border:0;color:#fff;font-size:18px}
+#shots svg{width:34px;height:34px;margin:auto}
+body[data-v=form] #top{display:none}
+dialog{width:min(92vw,420px);max-height:90vh;overflow:auto;background:#3d3d3d;color:var(--ink);border:0;border-radius:8px;padding:20px}
+dialog::backdrop{background:#000b}dialog h2{font-size:22px;font-weight:500;margin:0 0 16px}
+dialog input:not([type=radio]):not([type=file]),dialog textarea{border:0;border-bottom:1px solid var(--mute);border-radius:0;background:transparent}
+dialog .kv{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--ink);font-size:16px;margin-bottom:8px}
+dialog .kv input{width:55%;text-align:right}dialog .kv input[type=datetime-local]{width:78%;font-size:14px}dialog .kv[hidden]{display:none}
+.seg.four{margin:14px 0}.seg.four span{background:transparent;color:var(--ink);padding:9px 4px}
+.acts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.acts button{border:0;background:none;color:#ff4f9b;font-size:16px}
+.step{display:flex;align-items:center;gap:8px}.step input{text-align:right;font-size:22px}.step button{border:0;background:none;display:block;padding:6px 14px}
+#f .line input[type=time]{flex:0 0 96px;font-size:16px}
+.bar-row{margin:8px 0;border:0;padding:0;background:none}.bar-row summary{color:var(--ink);font-weight:400;list-style:none}.bar-row i{display:block;height:10px;min-width:2px;border-radius:3px;margin-top:3px}.bar-row .row{margin:0}.bar-row p{font-size:13px;color:var(--mute);margin:4px 0}.stat small{font-size:12px;color:var(--mute);display:block}
+/* design system */
+:root{--bg:#0b0d17;--card:#141828;--ink:#eef0fa;--mute:#8d93ad;--line:#252a40;--up:#2dd4a7;--down:#fb6f84;--acc:#6c7cff}
+body{font-family:'Inter','IBM Plex Sans',system-ui,sans-serif;background:radial-gradient(900px 400px at 80% -100px,#6c7cff1f,transparent),var(--bg);min-height:100vh}
+h1{letter-spacing:-.02em}h2{font-weight:600;letter-spacing:-.01em}.title{font-size:22px;margin-top:18px}
+section,details{border-radius:14px;padding:18px;box-shadow:0 8px 24px #0004}
+input,select,textarea{border-radius:8px}
+button{border-radius:9px;transition:filter .15s,transform .15s,border-color .15s}button:hover{filter:brightness(1.15);border-color:var(--acc)}button:active{transform:scale(.97)}
+button.main,button.submit{background:linear-gradient(135deg,#6c7cff,#8b5cf6);border:0;color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.grid .stat{background:#0f1220;border:1px solid var(--line);border-radius:12px;padding:12px 14px;transition:transform .15s,border-color .15s}
+.grid .stat:hover{transform:translateY(-2px);border-color:var(--acc)}.stat span{font-size:12px;text-transform:uppercase;letter-spacing:.05em}.stat b{font-size:22px;margin-top:4px}
+section:has(>#stats),section:has(>.grid>.stat){background:none;border:0;box-shadow:none;padding:0}
+th{text-transform:uppercase;font-size:11px;letter-spacing:.05em}td,th{padding:11px 12px 11px 0}tr:hover td{background:#6c7cff12}
+.cal div{min-height:52px;border-radius:8px;background:#0f1220;font-weight:600}.cal .h{background:none}
+.cal .up{background:#2dd4a730;border-color:#2dd4a766}.cal .down{background:#fb6f8430;border-color:#fb6f8466}
+.seg{border-color:var(--line)}.seg span{background:transparent;color:var(--mute)}.seg input:checked+span{background:var(--acc);color:#fff}
+dialog{background:#1a1f33;border:1px solid var(--line);border-radius:16px}.acts button{color:#a5afff}
+progress{appearance:none;border:0;border-radius:9px;overflow:hidden;background:#0f1220;height:8px}progress::-webkit-progress-bar{background:#0f1220}progress::-webkit-progress-value{background:var(--acc)}
+.ring{width:160px;height:160px;margin:16px auto;border-radius:50%;background:radial-gradient(var(--card) 62%,transparent 63%),conic-gradient(var(--acc) calc(var(--v)*1%),#252a40 0);display:flex;flex-direction:column;align-items:center;justify-content:center}.ring b{font-size:44px}.ring span{color:var(--mute);font-size:12px}
+#curve svg{height:200px;touch-action:pan-y}#tip{font-size:13px;color:var(--mute);margin:6px 0 0}
+.page:not([hidden]){animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (min-width:1100px){.split{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}}
+/* navigation and layout */
+#bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:12px;padding:8px 12px;background:#0f1220;border-bottom:1px solid var(--line)}#bar b{flex:1;font-size:18px}
+#burger{font-size:20px;min-width:44px;min-height:44px}
+nav#nav{position:fixed;z-index:40;top:0;bottom:0;left:0;width:264px;max-width:82vw;overflow-y:auto;background:#0f1220;border-right:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 12px) 10px calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-105%);visibility:hidden;transition:transform .25s,visibility .25s,width .2s}
+body.drawer nav#nav{transform:none;visibility:visible}body.drawer{overflow:hidden}
+#shade{position:fixed;inset:0;z-index:30;background:#000a;opacity:0;pointer-events:none;transition:opacity .25s}body.drawer #shade{opacity:1;pointer-events:auto}
+.brand{font-weight:700;font-size:18px;padding:4px 10px 12px}
+nav#nav details.grp{background:none;border:0;box-shadow:none;padding:0;margin:0 0 6px;border-radius:0}
+nav#nav summary{color:var(--mute);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;padding:8px 10px}
+nav#nav a{display:flex;align-items:center;gap:12px;min-height:42px;padding:8px 10px;border-radius:9px;color:var(--mute);text-decoration:none;font-weight:500;transition:background .15s,color .15s}
+nav#nav a:hover{background:#6c7cff1a;color:var(--ink)}nav#nav a[aria-current=page]{background:#6c7cff30;color:var(--ink);box-shadow:inset 3px 0 0 var(--acc)}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#collapse{display:none}
+.shell{display:block}.shell main{width:100%;max-width:1100px;min-width:0;margin:0 auto;padding:12px}
+input,select,textarea{min-width:0;max-width:100%}.row select{width:auto}.t,.t p,.t summary,td{overflow-wrap:anywhere}
+@media (max-width:599px){section{padding:12px}.grid .stat{padding:10px}.stat b{font-size:18px}.cal{gap:2px;font-size:10px}.cal div{min-height:44px}
+table.stack tr:first-child{display:none}table.stack tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}table.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;white-space:normal;text-align:right}table.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}
+#report td,#report th{white-space:normal;padding-right:8px;font-size:12px}}
+@media (max-width:420px){#f .line{gap:4px;font-size:14px}#f .line input[type=date]{font-size:14px;text-align:left;padding-left:0;padding-right:0}#f .line input[type=time]{flex-basis:100px;font-size:14px;padding:8px 0}.two{gap:0 12px}.seg{margin-left:0;margin-right:0}dialog{padding:14px;width:94vw}}
+@media (min-width:900px){#burger,#shade,#bar b{display:none}#bar{justify-content:flex-end;margin-left:240px}
+nav#nav{transform:none;visibility:visible;width:240px}.shell{margin-left:240px}.shell main{padding:16px 24px}
+#collapse{display:block;width:100%;margin-top:12px}
+body.mini nav#nav{width:68px}body.mini .shell,body.mini #bar{margin-left:68px}body.mini nav#nav summary,body.mini nav#nav a span,body.mini .brand{display:none}body.mini nav#nav a{justify-content:center}
+.shell,#bar{transition:margin-left .2s}}
+.cal a{display:flex;flex-direction:column;align-items:center;min-width:0;min-height:60px;border:1px solid var(--line);border-radius:8px;background:#0f1220;color:var(--ink);text-decoration:none;font-weight:600;padding:2px;overflow:hidden;position:relative}
+.cal a b{font-size:12px;white-space:nowrap}.cal a small{font-size:10px;color:var(--mute);white-space:nowrap}.cal a.up b{color:var(--up)}.cal a.down b{color:var(--down)}.cal a:hover{border-color:var(--acc)}.cal a.has-open::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+@media (max-width:420px){.cal a b{font-size:10px}.cal a small{font-size:8.5px}}
+summary small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+#wsum{display:block;color:var(--ink);text-decoration:none;margin:14px 0}#wsum h2{margin-bottom:8px}.back{color:var(--acc)}
+.badge{font-size:12px;border:1px solid var(--line);border-radius:20px;padding:1px 9px}.badge.Paid{color:var(--up)}.badge.Rejected{color:var(--down)}.badge.Pending{color:#f5c25b}.badge.Approved{color:var(--acc)}
+.wd{background:none;box-shadow:none;border-width:1px 0 0;border-radius:0;padding:8px 0}
+@media (min-width:900px){#bar{display:none}}
+#sizemsg{font-size:13px;margin:0 0 14px;color:var(--mute)}.chips{justify-content:flex-start;gap:8px;margin:0 0 10px}.chips:empty{display:none}.chips button{font-size:13px;padding:5px 12px}#rrlbl{font-size:16px;font-weight:600;text-align:center;margin:0 0 8px;color:var(--ink)}#rrchips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}#rrchips input{width:156px;flex:none;padding:5px 8px;font-size:13px}#rrmsg{font-size:13px;margin:6px 0 14px;color:var(--mute);text-align:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:50;background:#0f1220}
+
+/* toasts and busy buttons */
+#toasts{position:fixed;inset:auto;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);margin:0;padding:0;border:0;background:transparent;color:inherit;overflow:visible;width:min(92vw,380px);height:auto;display:flex;flex-direction:column;gap:8px;align-items:stretch;pointer-events:none;z-index:100}
+#toasts:not(:popover-open):not(:has(.toast)){display:none}
+.toast{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:14px;font-weight:500;line-height:1.3;color:var(--ink);background:#1a1f33;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:12px;box-shadow:0 8px 24px #0006;animation:tin .2s ease;transition:opacity .2s,transform .2s}
+.toast.ok{border-left-color:var(--up)}.toast.err{border-left-color:var(--down)}
+.toast i{font-style:normal;font-weight:700}.toast.ok i{color:var(--up)}.toast.err i{color:var(--down)}
+.toast.out{opacity:0;transform:translateY(6px)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+button.loading{pointer-events:none;opacity:.75}
+button.loading::after{content:"";display:inline-block;width:.85em;height:.85em;margin-left:8px;vertical-align:-.1em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){button.loading::after{animation:spin 1.6s linear infinite!important}}
+
+/* ---- UI refinements: close dialog, buy/sell, calendar, toasts, credit ---- */
+:root{--buy:#22c55e;--sell:#ef4444}
+/* close trade dialog (same look as the Open Trade form) */
+dialog{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 20px 16px;box-shadow:0 24px 60px #000a}
+dialog h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:0 0 20px}
+dialog .kv{font-size:16px;margin-bottom:14px;gap:14px}
+dialog .kv small{font-size:13px;margin-left:6px;color:var(--mute)}
+dialog .kv input{width:56%;font-size:18px}
+dialog .kv input[type=datetime-local]{width:66%;font-size:15px;text-align:left;color-scheme:dark}
+dialog .kv input[type=datetime-local]::-webkit-calendar-picker-indicator{filter:invert(1);width:22px;height:22px;padding:0;margin-left:8px;opacity:.85;cursor:pointer}
+dialog .kv .fld{width:56%;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:10px;background:var(--field);transition:box-shadow .15s}
+dialog .kv .fld:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 65%,transparent)}
+dialog .kv .fld i{font-style:normal;font-size:15px;color:var(--mute)}
+dialog .kv .fld input:not([type=radio]):not([type=file]){flex:1;width:auto;padding:10px 0;background:transparent;box-shadow:none}
+dialog .seg.four{margin:0 0 20px;border:1px solid var(--line);border-radius:10px}
+dialog .seg.four span{padding:12px 4px;font-size:15px;color:var(--ink);background:transparent}
+dialog .seg.four label+label span{border-left:1px solid var(--line)}
+dialog .seg.four input:checked+span{background:var(--acc);color:#fff}
+dialog #cf>label:not(.kv){display:block;margin:6px 0 0;font-size:16px;color:var(--ink)}
+dialog #cf>label textarea{font-size:15px;margin-top:6px}
+dialog #cf>#afterbox{margin-top:14px;font-size:14px;color:var(--mute)}
+dialog #cout{font-size:13px;color:var(--mute);margin:0 0 14px}
+dialog .acts{gap:10px;margin-top:20px}
+dialog .acts button{font-size:16px;padding:10px 20px;border-radius:10px}
+dialog .acts #ccancel{color:var(--mute)}
+dialog .acts #cgo{color:#fff;font-weight:600}
+@media (max-width:420px){dialog h2{font-size:20px;margin-bottom:16px}dialog .kv{font-size:15px}dialog .kv input{font-size:17px}dialog .seg.four span{font-size:14px}dialog .kv input[type=datetime-local]{font-size:14px;width:72%}}
+/* buy / sell */
+#f .seg{border:0;border-radius:0;overflow:visible;gap:10px;margin:0 0 18px}
+#f .seg span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px;border:1px solid;border-radius:12px;font-weight:700;font-size:15px;letter-spacing:.06em;transition:background .15s,box-shadow .18s,transform .12s,filter .15s}
+#f .seg span::before{font-size:11px}
+#f .seg input[value=Buy]+span{color:var(--buy);border-color:color-mix(in srgb,var(--buy) 45%,transparent);background:color-mix(in srgb,var(--buy) 9%,transparent)}
+#f .seg input[value=Sell]+span{color:var(--sell);border-color:color-mix(in srgb,var(--sell) 45%,transparent);background:color-mix(in srgb,var(--sell) 9%,transparent)}
+#f .seg input[value=Buy]+span::before{content:"\25B2"}
+#f .seg input[value=Sell]+span::before{content:"\25BC"}
+#f .seg input[value=Buy]:checked+span{background:linear-gradient(135deg,#16a34a,#22c55e);border-color:#22c55e;color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--buy) 35%,transparent)}
+#f .seg input[value=Sell]:checked+span{background:linear-gradient(135deg,#dc2626,#ef4444);border-color:#ef4444;color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--sell) 35%,transparent)}
+#f .seg label:hover span{filter:brightness(1.12)}#f .seg label:active span{transform:scale(.98)}
+/* calendar */
+.calhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.calnav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.calnav h2{font-size:18px;min-width:9.5ch;text-align:center}
+#calnow{background:transparent;padding:6px 14px}
+.mstats{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;font-weight:600}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:#26225a;color:#cfd0ff;font-weight:500}
+.pill.up{background:color-mix(in srgb,var(--up) 18%,transparent);color:var(--up)}.pill.down{background:color-mix(in srgb,var(--down) 18%,transparent);color:var(--down)}
+.cal{gap:6px;font-size:12px;text-align:left}
+.cal .dh{display:block;padding:9px 0;text-align:center;border:1px solid var(--line);border-radius:8px;background:#0f1220;color:var(--ink);font-weight:600;font-size:13px}
+.cal .dh.pad{display:none}
+.cal .bl{display:block;min-height:clamp(58px,9vw,104px);border:1px solid #171b2b;border-radius:8px;background:#0c0f1b}
+.cal a{align-items:flex-end;justify-content:flex-start;gap:3px;min-height:clamp(58px,9vw,104px);padding:7px 9px;border-radius:8px;background:#0f1220}
+.cal a.we{background:#1a1e30;border-color:#262b42}
+.cal a .dn{font-size:11px;font-weight:500;color:var(--mute)}
+.cal a b{font-size:clamp(11px,1.4vw,17px);font-weight:700;color:var(--ink)}
+.cal a.up b,.cal a.down b{color:var(--ink)}
+.cal a small{margin-top:auto}
+.cal a.up{background:#0a3a2c;border-color:#22a07a}.cal a.down{background:#4a1a26;border-color:#c0526a}
+.cal a.today{box-shadow:inset 0 0 0 1.5px #5b73ff}.cal a.today:not(.up):not(.down){background:#16204f;border-color:#4a63ff}
+.cal a.has-open::after{right:auto;left:8px;top:9px}
+.cal .wk{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0f1220}
+.cal .wk span{font-size:13px;color:var(--ink)}.cal .wk b{font-size:clamp(15px,1.6vw,20px)}.cal .wk b{background:none;border:0}.cal .wk b.up{color:var(--up)}.cal .wk b.down{color:var(--down)}
+.cal .wk em{font-style:normal;align-self:flex-start;font-size:11px;padding:2px 9px;border-radius:999px;background:#26225a;color:#cfd0ff}
+#cal .wk{display:none}
+@media (min-width:600px){#cal2{grid-template-columns:repeat(7,minmax(0,1fr)) minmax(96px,128px)}#cal2 .dh.pad{display:block;visibility:hidden}}
+@media (max-width:599px){
+  .cal{gap:3px}.cal .dh{font-size:11px;padding:6px 0}.cal a{padding:4px 4px;min-height:56px}.cal a b{font-size:9.5px}.cal a small{font-size:8px}.cal a .dn{font-size:9px}
+  section:has(>.cal){padding-inline:6px}.calhead{padding-inline:6px}
+  #cal2 .wk{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;padding:6px 12px;border-radius:8px;margin-bottom:3px}#cal2 .wk em{align-self:center}
+}
+/* toasts slide in from the top */
+#toasts{left:auto;bottom:auto;right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 68px);transform:none;width:min(calc(100vw - 24px),360px)}
+@media (min-width:900px){#toasts{top:calc(env(safe-area-inset-top,0px) + 18px);right:max(18px,env(safe-area-inset-right,0px))}}
+.toast{animation:tinTop .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes tinTop{from{opacity:0;transform:translateY(-14px)}}
+.toast.out{opacity:0;transform:translateY(-10px)}
+/* developer credit */
+.shell main{display:flex;flex-direction:column;min-height:calc(100vh - 70px)}#credit{margin-top:auto;padding:24px 0 4px;text-align:center;font:500 11px/1.4 'Inter',system-ui,sans-serif;letter-spacing:.04em;color:var(--mute);opacity:.6;user-select:none;-webkit-user-select:none}
+.shell main{padding-bottom:40px}
+
+/* rounded, borderless fields */
+:root{--field:#0f1220}
+:is(input,textarea):not([type=radio]):not([type=file]),#f :is(input,textarea):not([type=radio]):not([type=file]),dialog :is(input,textarea):not([type=radio]):not([type=file]){border:0;border-radius:10px;background:var(--field);padding:10px 12px;box-shadow:none;transition:box-shadow .15s,background .15s}
+:is(input,textarea):not([type=radio]):not([type=file]):focus,#f :is(input,textarea):not([type=radio]):not([type=file]):focus,dialog :is(input,textarea):not([type=radio]):not([type=file]):focus{outline:none;background:color-mix(in srgb,var(--acc) 7%,var(--field));box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 65%,transparent)}
+input[type=file]{border:0;border-radius:10px;background:var(--field);padding:8px}
+#f #rrchips input{border:0;background:var(--field)}
+#f .line input[type=time]{padding:10px 8px;flex:0 0 118px;font-size:15px}
+.dd-btn{border:0;border-radius:10px;background:var(--field);box-shadow:none}
+.dd-btn:hover{background:color-mix(in srgb,var(--acc) 9%,var(--field))}
+.dd-menu{border:0}
+</style>
+<header id="bar"><button type="button" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav">☰</button><b>Tradebook</b></header>
+<div class="shell">
+<nav id="nav" aria-label="Pages"><div class="brand">Tradebook</div><details class="grp" open><summary>Overview</summary><a href="#dashboard" title="Dashboard"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 11h8v10h-8zM3 13h8v8H3z"/></svg><span>Dashboard</span></a></details><details class="grp" open><summary>Trading</summary><a href="#open" title="Open Trades"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 3"/></svg><span>Open Trades</span></a><a href="#closed" title="Closed Trades"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Closed Trades</span></a><a href="#history" title="Trade History"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg><span>Trade History</span></a></details><details class="grp" open><summary>Analytics</summary><a href="#analytics" title="Performance"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Performance</span></a><a href="#reports" title="Reports"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM9 13h7M9 17h7"/></svg><span>Reports</span></a><a href="#calendar" title="Calendar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"/></svg><span>Calendar</span></a><a href="#score" title="Score"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg><span>Score</span></a></details><details class="grp" open><summary>Tools</summary><a href="#playbook" title="Strategy Playbook"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a2 2 0 012 2v14a3 3 0 00-3-2H4zM20 4h-7M13 20a3 3 0 013-2h4V4"/></svg><span>Strategy Playbook</span></a><a href="#mistakes" title="Mistake Tracker"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><span>Mistake Tracker</span></a></details><details class="grp" open><summary>Accounts</summary><a href="#withdrawals" title="Withdrawals"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3zM3 11h18M12 3v0M16 15h2"/></svg><span>Withdrawals</span></a><a href="#prop" title="Prop Firm Tracker"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4a4 4 0 004 5M16 6h4a4 4 0 01-4 5M12 14v5M8 21h8"/></svg><span>Prop Firm Tracker</span></a></details><details class="grp" open><summary>Personal</summary><a href="#goals" title="Goals"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z"/></svg><span>Goals</span></a><a href="#psychology" title="Psychology"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 16 2 12 3 8c1-5 7-5 9-1 2-4 8-4 9 1 1 4-2 8-9 13z"/></svg><span>Psychology</span></a></details><details class="grp" open><summary>Preferences</summary><a href="#preferences" title="Settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"/></svg><span>Settings</span></a></details><button type="button" id="collapse" aria-label="Collapse sidebar">«</button></nav><div id="shade"></div>
+<main>
+<div id="top">
+<p id="note" role="status">Loading your journal…</p>
+<label>Account<select id="acc"></select></label></div>
+<div class="page" id="p-dashboard" hidden><h2 class="title">Dashboard</h2><section><div class="grid" id="stats"></div></section><a id="wsum" href="#withdrawals"></a><div class="split"><section><h2>Trading equity curve</h2><div id="curve"></div><p id="tip" aria-live="polite"></p></section><section><div class="row" style="margin:0 0 8px"><button class="calprev" aria-label="Previous month">‹</button><h2 id="mon" style="margin:0"></h2><button class="calnext" aria-label="Next month">›</button></div><div class="cal" id="cal"></div></section></div><section><h2>Latest closed trades</h2><div id="recent"></div></section></div>
+<div class="page" id="p-open" hidden><div class="row"><h2 class="title" style="margin:0">Open Trades</h2><button class="main" id="newopen">+ New Trade</button></div><section><h2>Active trades</h2><div id="opens"></div></section><section><h2>Trade ideas</h2><div id="ideas"></div></section></div>
+<div class="page" id="p-closed" hidden><h2 class="title">Closed Trades</h2><section><div id="closed"></div></section></div>
+<div class="page" id="p-history" hidden><h2 class="title">Trade History</h2><section><div class="grid">
+<label>Search<input id="q" type="search" placeholder="Symbol, setup, notes"></label>
+<label>Result<select id="fr"><option value="">All</option><option>Win</option><option>Loss</option><option>Break-even</option></select></label>
+<label>Symbol<select id="fp"></select></label>
+<label>Sort by<select id="so"><option value="new">Newest</option><option value="old">Oldest</option><option value="best">Biggest profit</option><option value="worst">Biggest loss</option></select></label>
+</div><div class="row"><span id="count"></span><button id="csv">Export CSV</button></div><div id="list"></div></section></div>
+<div class="page" id="p-analytics" hidden><h2 class="title">Performance</h2><section><div class="grid"><label>Period<select id="range"><option value="">All time</option><option value="30">Last 30 days</option><option value="month">This month</option><option value="custom">Custom</option></select></label><label>From<input type="date" id="from"></label><label>To<input type="date" id="to"></label><label>Charts show<select id="metric"><option value="net">Net P&amp;L</option><option value="win">Win rate</option></select></label></div></section><section><div class="grid" id="stats2"></div></section><section><h2>Monthly returns</h2><div id="months"></div></section><section><h2>By instrument</h2><div id="bysym"></div></section><section><h2>By trading session</h2><div id="bysess"></div></section><section><h2>By weekday (entry date)</h2><div id="byday"></div></section><section><h2>Buy vs Sell</h2><div id="byside"></div></section><section><h2>By strategy</h2><div id="bysetup"></div></section><p>Tap a bar for details. Sessions use entry time in UTC: Asia 00–07, London 07–12, overlap 12–16, New York 16–21, Late 21–24. Daylight saving is not adjusted.</p><section><h2>By timeframe</h2><div id="bytf"></div></section></div>
+<div class="page" id="p-psychology" hidden><h2 class="title">Trading Journal and Psychology</h2><section><h2>By feeling</h2><div id="bymood"></div></section><section><h2>Plan discipline</h2><div id="byplan"></div></section><section><h2>Journal entries</h2><div id="journal"></div></section></div>
+<div class="page" id="p-reports" hidden><h2 class="title">Performance Reports</h2><section><div class="row" style="margin:0"><select id="rtype" aria-label="Report type" style="width:auto"><option value="week">Weekly</option><option value="month">Monthly</option><option value="year">Yearly</option></select><span><button id="rprev" aria-label="Previous period">‹</button> <button id="rnext" aria-label="Next period">›</button></span></div><h2 id="rtitle" style="margin:12px 0"></h2><div id="report"></div><div class="row"><button id="rcsv">Export CSV</button><button class="main" id="rpdf">Export PDF</button></div></section></div>
+<div class="page" id="p-score" hidden><h2 class="title">Trading Performance Score</h2><section><label>Period<select id="srange"><option value="">All time</option><option value="30">Last 30 days</option><option value="7">Last 7 days</option></select></label><div id="score"></div></section>
+<details><summary>How the score is calculated</summary><p>Profit and loss are never used, so a losing trade can score well and a winning trade can score badly.</p><p><b>Risk management (30%)</b>: share of checks passed: risk within the account limit, planned reward at or above your minimum, and no “Moving SL unnecessarily” mistake logged.</p><p><b>Discipline (30%)</b>: share of trades where you followed your plan and logged no behaviour mistake. A logged mistake fails the trade even if “followed plan” says Yes.</p><p><b>Strategy adherence (20%)</b>: for trades linked to a saved strategy: preferred instrument, listed timeframe, plan followed, and confirmed entry.</p><p><b>Consistency (20%)</b>: how similar your risk % is from trade to trade. Needs at least 3 trades.</p><p>Missing information is skipped, not failed. A category with no data is left out and the other weights are scaled up.</p></details></div>
+<div class="page" id="p-playbook" hidden><h2 class="title">Strategy Playbook</h2><div id="plays"></div>
+<section><h2 id="pt">Add a strategy</h2><form id="yf">
+<label>Strategy name<input name="name" required></label><label>Preferred instruments<input name="pairs" placeholder="e.g. XAU/USD, GBP/JPY"></label><label>Timeframes<input name="tfs" placeholder="e.g. H4, M15"></label>
+<label>Entry rules<textarea name="entry" rows="3"></textarea></label><label>Stop-loss and take-profit rules<textarea name="exit" rows="3"></textarea></label>
+<label id="exbox">Example screenshots<input type="file" id="ex" accept="image/png,image/jpeg,image/webp" multiple></label>
+<div class="row"><button type="button" id="ycancel">Cancel</button><button class="main" id="ysave" disabled>Save strategy</button></div><p id="yerr" class="down" role="alert"></p></form></section></div>
+<div class="page" id="p-mistakes" hidden><h2 class="title">Mistake Tracker</h2><section><h2>Most frequent mistakes</h2><div id="msum"></div></section>
+<section><h2>Log a mistake</h2><form id="mf"><label>Trade<select name="trade" required></select></label>
+<label>Mistake<select name="kind"><option>Revenge trading</option><option>Overtrading</option><option>FOMO</option><option>Entering without confirmation</option><option>Moving SL unnecessarily</option><option>Closing trades too early</option><option>Breaking trading rules</option><option>Other</option></select></label>
+<label>What happened<textarea name="note" rows="2"></textarea></label><label>Money it cost you (USD, optional)<input type="number" step="any" min="0" name="cost"></label>
+<div class="row"><span>This does not change your P&amp;L.</span><button class="main" id="msave" disabled>Save mistake</button></div></form></section>
+<section><h2>Logged mistakes</h2><div id="mlist"></div></section></div>
+<div class="page" id="p-calendar" hidden><h2 class="title">Calendar</h2><section><div class="calhead"><div class="calnav"><button class="calprev" aria-label="Previous month">‹</button><h2 id="mon2" style="margin:0"></h2><button class="calnext" aria-label="Next month">›</button><button type="button" id="calnow">This month</button></div><div id="mstats" class="mstats"></div></div><div class="cal" id="cal2"></div></section><section><h2 id="dtitle">Month summary</h2><div id="days"></div></section></div>
+
+<div class="page" id="p-goals" hidden><h2 class="title">Goals</h2><section><h2>This month</h2><div id="gout"></div></section><section><h2>Set monthly goals</h2><form id="gf"><div class="grid"><label>Profit goal (USD)<input type="number" step="any" name="profit" min="0"></label><label>Most trades allowed<input type="number" step="any" name="max" min="0"></label><label>Plan followed target (%)<input type="number" step="any" name="plan" min="0"></label></div><div class="row"><span></span><button class="main" id="gsave" disabled>Save goals</button></div></form></section></div>
+<div class="page" id="p-withdrawals" hidden><h2 class="title">Withdrawals</h2><section><div class="grid" id="wstats"></div></section><section><h2 id="wt">Add a withdrawal</h2><form id="wf"><div class="grid"><label>Account / Prop Firm<select name="account"></select></label><label>Amount (USD)<input name="amount" type="number" step="0.01" min="0.01" required></label><label>Date<input name="date" type="date" required></label><label>Method<select name="method"><option>Bank transfer</option><option>Crypto</option><option>Rise</option><option>Deel</option><option>PayPal</option><option>Other</option></select></label><label>Reference ID (optional)<input name="ref" ></label><label>Fees (optional)<input name="fees" type="number" step="0.01" min="0"></label><label>Net amount received<input name="net" type="number" step="0.01" min="0"></label><label>Status<select name="status"><option>Pending</option><option>Approved</option><option>Paid</option><option>Rejected</option></select></label></div><label>Notes (optional)<textarea name="notes" rows="2"></textarea></label><div class="row"><button type="button" id="wcancel">Cancel</button><button class="main" id="wsave" disabled>Save withdrawal</button></div><p id="werr" class="down" role="alert"></p></form></section><section><h2>History</h2><label>Show account<select id="wfilter"></select></label><div id="wlist"></div></section></div>
+<div class="page" id="p-day" hidden><p><a class="back" href="#calendar">← Back to calendar</a></p><h2 class="title" id="daytitle"></h2><div id="dayview"></div></div>
+<div class="page" id="p-prop" hidden><h2 class="title">Prop Firm Tracker</h2><div id="props"></div></div>
+<div class="page" id="p-preferences" hidden><h2 class="title">Settings</h2><section><h2>Accounts</h2><div id="accs"></div>
+<form id="af"><h3 id="at">Add an account</h3>
+<div class="grid">
+<label>Name<input name="name" required placeholder="e.g. FundingPips 10k"></label>
+<label>Starting balance ($)<input type="number" step="any" min="0" name="start" required></label>
+<label>Max risk per trade (%)<input type="number" step="any" min="0" name="maxRisk" value="1" required></label>
+<label>Minimum reward to risk<input type="number" step="any" min="0" name="minRR" value="4" required></label>
+<label>Prop firm (leave blank if not one)<input name="firm"></label>
+<label>Phase<select name="phase"><option>Challenge</option><option>Verification</option><option>Funded</option></select></label>
+<label>Profit target (%)<input type="number" step="any" min="0" name="target"></label>
+<label>Max daily loss (%)<input type="number" step="any" min="0" name="daily"></label>
+<label>Max total drawdown (%)<input type="number" step="any" min="0" name="maxDD"></label>
+</div><div class="row"><button type="button" id="acancel">Cancel</button><button class="main" id="asave" disabled>Save account</button></div></form></section>
+
+<section><h2>Symbols</h2><div id="syms" class="shots"></div>
+<form id="sf" class="row"><input name="sym" required aria-label="New symbol" placeholder="e.g. US30" style="flex:1;width:auto"><button id="ssave" disabled>Add symbol</button></form></section>
+<section><h2>Timeframes</h2><div id="tfs" class="shots"></div>
+<form id="tff" class="row"><input name="tf" required maxlength="8" autocomplete="off" aria-label="New timeframe" placeholder="e.g. H2" style="flex:1;width:auto"><button id="tfsave" disabled>Add timeframe</button></form></section>
+</div>
+<div class="page" id="p-form" hidden><div class="bar"><button type="button" class="ico" id="cancel" aria-label="Back">←</button><h2 id="ft">Trade Details</h2></div><section><form id="f">
+<label class="line">Symbol:<input name="pair" list="pairs" required placeholder="Choose symbol" autocomplete="off"><button type="button" class="ico" id="find" aria-label="Search symbols">⌕</button></label>
+<label class="line">Trade Date:<input type="date" name="date" required><input type="time" name="time" aria-label="Trade time"></label>
+<label>Timeframe<select name="tf"><option value="">Not set</option></select></label>
+<div class="row" id="tfadd" hidden style="justify-content:flex-start;margin:-6px 0 14px"><input id="tfnew" placeholder="New timeframe, e.g. H2" maxlength="8" autocomplete="off" aria-label="New timeframe" style="flex:1;width:auto"><button type="button" class="main" id="tfgo">Add</button><button type="button" id="tfx">Cancel</button></div>
+<label>Strategy<select name="strat"><option value="">None</option></select></label><p id="rules"></p>
+<label>Trade Setup<input name="setup"></label>
+<div id="shotbox"><p>Screenshots</p><div id="shots"></div><input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+<div class="seg" role="radiogroup" aria-label="Direction"><label><input type="radio" name="dir" value="Buy" checked><span>LONG</span></label><label><input type="radio" name="dir" value="Sell"><span>SHORT</span></label></div>
+<div class="two"><label>Entry level<input type="number" step="any" name="entry"></label><label>Position size (lots)<input type="number" step="any" name="lots"></label><label>Stoploss<input type="number" step="any" name="sl"></label><label>Take Profit<input type="number" step="any" name="tp"></label></div>
+<div class="two"><label>Risk (%)<input type="number" step="any" min="0" id="riskpct" inputmode="decimal" placeholder="of balance"></label><label>Risk (USD)<input type="number" step="any" min="0" name="risk" inputmode="decimal" placeholder="If stop loss hits"></label></div><div class="row chips" id="riskchips"></div><p id="sizemsg" aria-live="polite"></p>
+<p id="rrlbl">Reward target (risk : reward)</p><div class="row chips" id="rrchips"><button type="button" data-rr="2" aria-pressed="false">1:2</button><button type="button" data-rr="3" aria-pressed="false">1:3</button><button type="button" data-rr="4" aria-pressed="false">1:4</button><button type="button" data-rr="5" aria-pressed="false">1:5</button><input type="text" inputmode="text" autocomplete="off" id="rrcustom" placeholder="Custom e.g. 1:2.5" aria-label="Custom risk to reward, for example 1:2.5"></div>
+<div class="rr" id="rrbox"><div><h3 class="down">Stop Loss ($)</h3><p id="rsl">-</p></div><div><h3 class="up">Take Profit ($)</h3><p id="rtp">-</p></div></div><p id="rrmsg" aria-live="polite"></p>
+<div class="rr"><div><h3 class="down">Risk</h3><p id="rk">-<br>-</p></div><div><h3 class="up">Reward</h3><p id="rw">-<br>-</p></div></div>
+<p id="ratio" aria-live="polite"></p><ul id="check" aria-live="polite"></ul>
+
+
+<details id="more"><summary>Notes, feelings and more</summary>
+<div class="grid"><label>Account<select name="account"></select></label><label>Status<select name="status"><option selected>Open</option><option>Idea</option><option>Closed</option></select></label><label>Feeling<select name="mood"><option>Calm</option><option>Confident</option><option>Anxious</option><option>FOMO</option><option>Revenge</option></select></label><label>Followed my plan?<select name="plan"><option value="">Not recorded</option><option>Yes</option><option>No</option></select></label></div>
+<label>Trade idea and thought process<textarea name="notes" rows="3"></textarea></label><label>Emotions in your own words<textarea name="feel" rows="2"></textarea></label>
+<div id="resbox"><h3>Result and review</h3><div class="grid"><label>Exit price<input type="number" step="any" name="exit"></label><label>Final P&amp;L ($, from your broker)<input type="number" step="any" name="pnl"></label><label>Closing outcome<select name="how"><option value="">Not set</option><option>Manually Closed</option><option>Take Profit</option><option>Stop Loss</option><option>Breakeven</option></select></label><label>Closing date and time<input type="datetime-local" name="closedAt"></label></div><label>Post-trade review: what went well, what to fix<textarea name="review" rows="3"></textarea></label></div></details>
+<p id="err" class="down" role="alert"></p>
+<button class="wide submit" id="save" disabled>SUBMIT</button>
+</form></section><datalist id="pairs"></datalist></div>
+<dialog id="closebox" aria-labelledby="ct"><h2 id="ct">Close Trade</h2><form id="cf">
+<label class="kv">Date<input type="datetime-local" name="closedAt" required></label>
+<div class="seg four" role="radiogroup" aria-label="Closing option"><label><input type="radio" name="how" value="Take Profit" required><span>TP</span></label><label><input type="radio" name="how" value="Stop Loss" required><span>SL</span></label><label><input type="radio" name="how" value="Breakeven" required><span>BE</span></label><label><input type="radio" name="how" value="Manually Closed" required><span>Manual</span></label></div>
+<label class="kv">Close Price<input type="number" step="any" name="exit" required></label><label class="kv">Size Closed<input type="number" step="any" name="size" min="0"></label><label class="kv" title="For your records only. It does not change the P&amp;L.">Fees <small>(optional)</small><input type="number" step="any" name="fees" min="0"></label><label class="kv">Net P&amp;L<span class="fld"><i>USD</i><input type="number" step="any" name="pnl" required></span></label>
+<p id="cout" aria-live="polite"></p>
+<label>Add notes<textarea name="review" rows="2"></textarea></label>
+<label id="afterbox">After-trade screenshot<input type="file" id="after" accept="image/png,image/jpeg,image/webp" multiple></label>
+<p id="cerr" class="down" role="alert"></p>
+<div class="acts"><button type="button" id="ccancel">Cancel</button><button id="cgo" class="main">Confirm</button></div></form></dialog>
+
+<div id="credit" aria-hidden="true">Developed by Lanre (Usman Abdulsalam)</div>
+</main>
+</div>
+<div id="toasts" popover="manual" aria-live="polite"></div>
+
+<script>
+const $=id=>document.getElementById(id),f=$('f'),af=$('af'),F=k=>f.elements[k];
+const KEYS=[
+'account','status','date','time','pair','dir','lots','entry','sl','tp','exit','risk','pnl','setup','mood','plan','notes','feel','review','tf','how','closedAt','strat'];
+const DEF=['XAU/USD','XAG/USD','EUR/USD','GBP/USD','GBP/JPY','USD/JPY','GER40','US30','NAS100','SPX500','JP225','BTC/USD','ETH/USD'];
+let trades=[],meta=[],col=null,mcol=null,dl=null,assets=null,editing=null,editAcc=null,shots=[],removed=[],view=new Date(),armed=null,cur='main',stamped=false;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const short=n=>{const a=Math.abs(n),s=n<0?'-$':'$';return a>=1e6?s+ +(a/1e6).toPrecision(3)+'M':a>=1e3?s+ +(a/1e3).toPrecision(3)+'K':s+Math.round(a)};
+const money=n=>(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const pct=(n,b)=>b>0?(n/b*100).toFixed(2)+'%':'–';
+const cls=n=>n>0?'up':n<0?'down':'';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const say=m=>$('note').textContent=m;
+function toast(msg,kind='ok'){
+  const box=$('toasts');
+  if([...box.children].some(x=>x.dataset.m===msg&&x.dataset.k===kind))return;
+  const el=document.createElement('div');el.className='toast '+kind;el.dataset.m=msg;el.dataset.k=kind;el.setAttribute('role',kind==='err'?'alert':'status');
+  el.innerHTML='<i>'+(kind==='err'?'✕':'✓')+'</i><span></span>';el.lastChild.textContent=msg;
+  while(box.children.length>=3)box.firstChild.remove();
+  box.append(el);
+  // popover puts the toast above an open dialog
+  try{if(!box.matches(':popover-open')||$('closebox').open){try{box.hidePopover()}catch(e){}box.showPopover()}}catch(e){}
+  const gone=()=>{el.remove();if(!box.children.length)try{box.hidePopover()}catch(e){}};
+  setTimeout(()=>{el.classList.add('out');setTimeout(gone,220)},kind==='err'?4500:2400);
+}
+const flight=new Set();
+const busyBtn=(b,on)=>{if(!b)return;b.disabled=!!on;b.classList.toggle('loading',!!on)};
+const accounts=()=>{const a=meta.filter(m=>m.type==='acc');return a.some(x=>x.id==='main')?a:[{id:'main',type:'acc',name:'Main account',start:0,maxRisk:1,minRR:4},...a]};
+const account=id=>accounts().find(a=>a.id===id)||accounts()[0];
+const symbols=()=>meta.find(m=>m.id==='symbols')?.list||DEF;
+const norm=t=>({...t,account:t.account||'main',status:t.status||'Closed'});
+const day=t=>t.closedAt?t.closedAt.slice(0,10):t.date;
+const result=t=>t.status!=='Closed'?'':t.how==='Breakeven'?'Break-even':+t.pnl>0?'Win':+t.pnl<0?'Loss':'Break-even';
+let _tr=null,_ia=new Map(),_nm=[];
+const inAcc=id=>{if(_tr!==trades){_tr=trades;_ia=new Map();_nm=trades.map(norm)}
+  let r=_ia.get(id);if(!r){r=_nm.filter(t=>t.account===id).sort((a,b)=>day(a).localeCompare(day(b))||a.id.localeCompare(b.id));_ia.set(id,r)}return r};
+let _mt=null,_wd=[];
+const wds=id=>{if(_mt!==meta){_mt=meta;_wd=meta.filter(m=>m.type==='wd')}return id?_wd.filter(m=>m.account===id):_wd};
+const paidOut=(id,before)=>wds(id).filter(w=>w.status==='Paid'&&(!before||w.date<before)).reduce((s,w)=>s+ +w.amount,0);
+const balance=(id,skip)=>inAcc(id).filter(t=>t.status==='Closed'&&t.id!==skip).reduce((s,t)=>s+ +t.pnl,+account(id).start)-paidOut(id);
+function options(el,pairs,val){el.innerHTML=pairs.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');if(pairs.some(p=>p[0]===val))el.value=val}
+
+let ver=0,rq=0;const drawn={};
+function render(){ver++;if(rq)return;rq=1;const run=()=>{if(rq)renderNow()};requestAnimationFrame(run);setTimeout(run,60)}
+function renderNow(){
+  rq=0;const pg=document.body.dataset.v||'dashboard',on=(...p)=>p.includes(pg);
+  const list=accounts(),opts=list.map(a=>[a.id,a.name]);
+  cur=account(cur).id;options($('acc'),opts,cur);options(F('account'),opts,F('account').value||cur);
+  const a=account(cur),all=inAcc(cur),start=+a.start;
+  let bal=start,peak=start,dd=0;const pts=[start],before={},months={},days={};
+  all.forEach(t=>{
+    before[t.id]=bal-paidOut(cur,day(t));
+    if(t.status!=='Closed')return;
+    const m=day(t).slice(0,7);months[m]??={open:before[t.id],pl:0};months[m].pl+=+t.pnl;
+    days[day(t)]=(days[day(t)]||0)+ +t.pnl;
+    bal+=+t.pnl;pts.push(bal);peak=Math.max(peak,bal);dd=Math.max(dd,peak-bal);
+  });
+  const c=all.filter(t=>t.status==='Closed'),p=c.map(t=>+t.pnl),sum=x=>x.reduce((s,n)=>s+n,0);
+  const w=c.filter(t=>result(t)==='Win').map(t=>+t.pnl),l=c.filter(t=>result(t)==='Loss').map(t=>+t.pnl),r=c.filter(t=>+t.risk>0).map(t=>t.pnl/t.risk),net=bal-start;
+  const out_=paidOut(cur);
+  const stat=(k,v,k2='')=>`<div class="stat"><span>${k}</span><b class="${k2}">${v}</b></div>`;
+  if(on('dashboard'))$('stats').innerHTML=stat('Cash balance',money(bal-out_))+stat('Realised profit/loss',money(net),cls(net))+stat('Growth',pct(net,start),cls(net))
+    +stat('Win rate',c.length?Math.round(w.length/c.length*100)+'%':'–')+stat('Profit factor',l.length?(sum(w)/-sum(l)).toFixed(2):'–')+stat('Open trades',all.filter(t=>t.status==='Open').length)+stat('Score',(v=>v===null?'–':v+'/100')(scoreOf(c,before,a).total));
+  const lo=Math.min(...pts),hi=Math.max(...pts),y=v=>hi===lo?65:120-(v-lo)/(hi-lo)*110;
+  const line_=pts.map((v,i)=>i*600/(pts.length-1||1)+','+y(v)).join(' '),col_=net<0?'down':'up';
+  curvePts=pts;
+  if(on('dashboard'))$('curve').innerHTML=c.length?`<svg viewBox="0 0 600 130" preserveAspectRatio="none" role="img" aria-label="Equity curve"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--${col_});stop-opacity:.35"/><stop offset="1" style="stop-color:var(--${col_});stop-opacity:0"/></linearGradient></defs><line x1="0" x2="600" y1="${y(start)}" y2="${y(start)}" stroke="var(--line)" stroke-dasharray="4"/><polygon fill="url(#g)" points="0,130 ${line_} 600,130"/><polyline fill="none" stroke="var(--${col_})" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${line_}"/></svg>`:'<p>Close a trade to start the curve.</p>';
+  if(on('dashboard'))$('tip').textContent=c.length?'Touch the chart to see each balance.':'';
+  if(on('dashboard','calendar')){
+  const yr=view.getFullYear(),mo=view.getMonth();
+  $('mon').textContent=$('mon2').textContent=view.toLocaleString('en-US',{month:'long',year:'numeric'});
+  const first=new Date(yr,mo,1).getDay(),dim=new Date(yr,mo+1,0).getDate(),tk=today();
+  let h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<span class="dh">${d}</span>`).join('')+'<span class="dh pad"></span>',n=0,wk=1,ws=0,wd=0;
+  const flush=()=>{h+=`<aside class="wk"><span>Week ${wk}</span><b class="${cls(ws)}">${wd?short(ws):'$0'}</b><em>${wd} day${wd===1?'':'s'}</em></aside>`;wk++;ws=0;wd=0};
+  for(let i=0;i<first;i++){h+='<span class="bl"></span>';n++}
+  for(let d=1;d<=dim;d++){
+    const key=`${yr}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,v=days[key],list=c.filter(t=>day(t)===key),o=all.some(t=>t.status==='Open'&&t.date===key),dow=n%7;
+    h+=`<a href="#day-${key}" class="${cls(v)}${o?' has-open':''}${key===tk?' today':''}${dow===0||dow===6?' we':''}" aria-label="${key}${v===undefined?'':', '+money(v)}"><span class="dn">${d}</span>${v===undefined?(key===tk?'<b>$0</b>':''):`<b>${short(v)}</b><small>W${list.filter(t=>result(t)==='Win').length} L${list.filter(t=>result(t)==='Loss').length}</small>`}</a>`;
+    if(v!==undefined){ws+=v;wd++}
+    n++;if(n%7===0)flush();
+  }
+  if(n%7){while(n%7){h+='<span class="bl"></span>';n++}flush()}
+  $('cal').innerHTML=$('cal2').innerHTML=h;
+  const ym=`${yr}-${String(mo+1).padStart(2,'0')}`,md=Object.keys(days).filter(k=>k.startsWith(ym)).sort();
+  {const mt=md.reduce((x,k)=>x+days[k],0);$('mstats').innerHTML=`Monthly stats: <span class="pill ${cls(mt)}">${short(mt)}</span><span class="pill days">${md.length} day${md.length===1?'':'s'}</span>`}
+  $('days').innerHTML=md.length?`<p><b>${md.length}</b> trading day${md.length>1?'s':''}: ${md.filter(k=>days[k]>0).length} green, ${md.filter(k=>days[k]<0).length} red</p>`+md.map(k=>`<div class="t row"><span>${k}, ${c.filter(t=>day(t)===k).map(t=>esc(t.pair)).join(', ')}</span><b class="${cls(days[k])}">${money(days[k])}</b></div>`).join(''):'<p>No closed trades this month.</p>';
+  }
+  if(on('goals'))drawGoals(c);
+  $('pairs').innerHTML=symbols().map(s=>`<option value="${esc(s)}"></option>`).join('');
+  if(on('history'))options($('fp'),[['','All'],...[...new Set(c.map(t=>t.pair))].map(s=>[s,s])],$('fp').value);
+  const q=$('q').value.toLowerCase(),so=$('so').value;
+  const rows=!on('history')?[]:c.filter(t=>(!$('fr').value||result(t)===$('fr').value)&&(!$('fp').value||t.pair===$('fp').value)
+    &&[t.pair,t.setup,t.notes,t.feel,t.review,t.mood,t.date].join(' ').toLowerCase().includes(q));
+  if(so==='new')rows.reverse();
+  if(so==='best')rows.sort((x,z)=>(+z.pnl||0)-(+x.pnl||0));
+  if(so==='worst')rows.sort((x,z)=>(+x.pnl||0)-(+z.pnl||0));
+  if(on('history'))$('count').textContent=rows.length+' shown';
+  const open=new Set([...document.querySelectorAll('.page details[open]')].map(d=>d.dataset.id));
+  const line=(k,v)=>v?`<p><b>${k}:</b> ${esc(v)}</p>`:'';
+  const pics=(k,a)=>a?.length?`<p><b>${k}:</b></p><div class="shots">${a.map(i=>`<a href="/_blob/${esc(i)}" target="_blank"><img src="/_blob/${esc(i)}" alt="${k}" loading="lazy" decoding="async"></a>`).join('')}</div>`:'';
+  const entry=t=>line('Opened',stamp(t))+line('Entry',t.entry)+line('Stop loss',t.sl)+line('Take profit',t.tp)+line('Lot size',t.lots)
+    +line('Risk',+t.risk?money(+t.risk)+' ('+pct(+t.risk,before[t.id])+')':'')+line('Strategy',t.setup)+line('Timeframe',t.tf)
+    +line('Idea',t.notes)+line('Feeling',[t.mood,t.feel].filter(Boolean).join('. '))+line('Followed plan',t.plan||'Not recorded')+pics('Before screenshot',t.shots);
+  const buttons=t=>`${t.status==='Closed'?`<button data-r="${esc(t.id)}">${armed==='r'+t.id?'Tap again: clears exit and P&L':'Move back to open'}</button> `:''}<button data-m="${esc(t.id)}">Log mistake</button> <button data-e="${esc(t.id)}">Edit</button> <button data-d="${esc(t.id)}">${armed===t.id?'Tap again to delete':'Delete'}</button>`;
+  const box=(t,head,body)=>`<details class="t" data-id="${esc(t.id)}" ${open.has(t.id)?'open':''} style="border-radius:0;border-width:1px 0 0;margin:8px 0 0;padding:8px 0"><summary>${head}</summary><div class="body">${body}</div></details>`;
+  const live=all.filter(t=>t.status==='Open');
+  if(on('open'))$('opens').innerHTML=live.map(t=>box(t,`${esc(t.pair)} ${esc(t.dir)}, entry ${esc(t.entry)}, opened ${esc(stamp(t))}`,entry(t)+`<p>${buttons(t)}</p>`)+`<button class="main" data-c="${esc(t.id)}">Close trade</button>`).join('')||'<p>No open trades.</p>';
+  const full=t=>{const done=t.status==='Closed';return box(t,`${esc(day(t))} ${esc(t.pair)} ${esc(t.dir)} <span class="${done?cls(+t.pnl):''}">${done?money(+t.pnl)+' '+result(t):t.status}</span>`,
+    '<h3>Entry</h3>'+entry(t)+(done?'<h3>Exit</h3>'+line('Outcome',t.how||result(t))+line('Closed',t.closedAt?.replace('T',' '))+line('Exit price',t.exit)
+    +line('Fees',+t.fees?money(+t.fees):'')+line('Final recorded P&L',money(+t.pnl)+' ('+pct(+t.pnl,before[t.id])+')')+line('R-multiple',+t.risk>0?(t.pnl/t.risk).toFixed(2)+'R':'Add the risk amount to get this')
+    +line('Notes',t.review)+pics('After screenshot',t.after):'')+`<p>${buttons(t)}</p>`)};
+  const none=m=>`<p>${m}</p>`,newest=[...c].reverse();
+  if(on('analytics')){
+  const [from,to]=bounds(),ac=c.filter(t=>(!from||day(t)>=from)&&(!to||day(t)<=to)),ap=ac.map(t=>+t.pnl),an=sum(ap);
+  const aw=ap.filter((v,i)=>result(ac[i])==='Win'),al=ap.filter((v,i)=>result(ac[i])==='Loss');
+  const avg=x=>x.length?sum(x)/x.length:null,show=(v,f)=>v===null?'–':f(v),rs=ac.filter(t=>+t.risk>0).map(t=>t.pnl/t.risk),rrs=ac.map(rrOf).filter(v=>v!==null);
+  const first=ac.length?before[ac[0].id]:start;let cum=0,top=0,fall=0;ap.forEach(v=>{cum+=v;top=Math.max(top,cum);fall=Math.max(fall,top-cum)});
+  const extreme=f=>ac.length?ac.reduce((a,b)=>f(+b.pnl,+a.pnl)?b:a):null,best=extreme((x,y)=>x>y),worst=extreme((x,y)=>x<y),tr=t=>t?`${money(+t.pnl)} <small>${esc(t.pair)} ${esc(day(t))}</small>`:'–';
+  $('stats2').innerHTML=stat('Trades',ac.length)+stat('Net profit/loss',money(an),cls(an))+stat('Growth',pct(an,first),cls(an))
+    +stat('Win rate',ac.length?Math.round(aw.length/ac.length*100)+'%':'–')+stat('Loss rate',ac.length?Math.round(al.length/ac.length*100)+'%':'–')+stat('Wins / losses / even',`${aw.length} / ${al.length} / ${ac.length-aw.length-al.length}`)
+    +stat('Profit factor',al.length?(sum(aw)/-sum(al)).toFixed(2):'–')+stat('Average win',show(avg(aw),money),'up')+stat('Average loss',show(avg(al),money),'down')
+    +stat('Average risk to reward',show(avg(rrs),v=>'1:'+v.toFixed(2)))+stat('Average R',show(avg(rs),v=>v.toFixed(2)+'R'))+stat('Max drawdown',money(fall))
+    +stat('Best trade',tr(best),cls(+best?.pnl))+stat('Worst trade',tr(worst),cls(+worst?.pnl))+stat('Plan followed',ac.length?Math.round(ac.filter(t=>t.plan==='Yes').length/(ac.filter(t=>t.plan).length||1)*100)+'%':'–');
+  const ms={};ac.forEach(t=>{const m=day(t).slice(0,7);ms[m]??={open:before[t.id],pl:0};ms[m].pl+=+t.pnl});
+  $('months').innerHTML=Object.entries(ms).reverse().map(([m,v])=>`<div class="t row"><span>${m}</span><span class="${cls(v.pl)}">${money(v.pl)} (${pct(v.pl,v.open)})</span></div>`).join('')||'<p>No closed trades in this period.</p>';
+  const openBars=new Set([...document.querySelectorAll('details.bar-row[open]')].map(d=>d.dataset.key));
+  const chart=(id,key)=>{const g={};ac.forEach(t=>(g[key(t)||'Not set']??=[]).push(t));const win=$('metric').value==='win';
+    const rows=Object.entries(g).map(([k,v])=>({k,n:v.length,net:sum(v.map(t=>+t.pnl)),win:Math.round(v.filter(t=>result(t)==='Win').length/v.length*100)}));
+    const max=Math.max(1,...rows.map(x=>Math.abs(x.net)));
+    $(id).innerHTML=rows.sort((a,b)=>b.net-a.net).map(x=>`<details class="bar-row" data-key="${esc(id+x.k)}" ${openBars.has(id+x.k)?'open':''}><summary><span class="row"><span>${esc(x.k)}</span><b class="${win?'':cls(x.net)}">${win?x.win+'%':money(x.net)}</b></span><i style="width:${win?x.win:Math.abs(x.net)/max*100}%;background:var(--${win?'acc':x.net<0?'down':'up'})"></i></summary><p>${x.n} trade${x.n>1?'s':''}, ${x.win}% win rate, net ${money(x.net)}, average ${money(x.net/x.n)}</p></details>`).join('')||'<p>No closed trades in this period.</p>'};
+  chart('bysym',t=>t.pair);chart('bysess',session);chart('byday',weekday);chart('byside',t=>t.dir==='Buy'?'BUY':'SELL');chart('bysetup',stratName);
+  }
+  // playbook
+  const ys=plays(),sv=F('strat').value;options(F('strat'),[['','None'],...ys.map(y=>[y.id,y.name])],sv);rules();drawTf();
+  if(on('playbook'))$('plays').innerHTML=ys.map(y=>{const v=c.filter(t=>t.strat===y.id),n=sum(v.map(t=>+t.pnl));
+    return `<section><h2>${esc(y.name)}</h2>${line('Instruments',y.pairs)}${line('Timeframes',y.tfs)}${line('Entry rules',y.entry)}${line('SL and TP rules',y.exit)}${pics('Examples',y.shots)}<p>${v.length?`${v.length} closed, ${Math.round(v.filter(t=>result(t)==='Win').length/v.length*100)}% win rate, <span class="${cls(n)}">${money(n)}</span>`:'No closed trades yet.'}</p><button data-pe="${esc(y.id)}">Edit</button> <button data-pd="${esc(y.id)}">${armed==='p'+y.id?'Tap again to delete':'Delete'}</button></section>`}).join('')||'<section><p>No strategies saved yet.</p></section>';
+  // mistakes
+  const label=t=>`${t.date} ${t.pair} ${t.dir} (${t.status==='Closed'?money(+t.pnl):t.status})`,byId=Object.fromEntries(all.map(t=>[t.id,t]));
+  options($('mf').elements.trade,[['','Choose a trade'],...[...all].reverse().map(t=>[t.id,label(t)])],$('mf').elements.trade.value);
+  const miss=meta.filter(m=>m.type==='miss'&&byId[m.trade]),mg={};
+  miss.forEach(m=>{mg[m.kind]??={n:0,cost:0};mg[m.kind].n++;mg[m.kind].cost+=+m.cost||0});
+  if(on('mistakes'))$('msum').innerHTML=miss.length?`<p><b>Total cost: <span class="down">${money(sum(miss.map(m=>+m.cost||0)))}</span></b> across ${miss.length} mistake${miss.length>1?'s':''}</p>`+Object.entries(mg).sort((a,b)=>b[1].n-a[1].n||b[1].cost-a[1].cost).map(([k,v])=>`<div class="bar-row"><span class="row"><span>${esc(k)} × ${v.n}</span><b>${money(v.cost)}</b></span><i style="width:${v.n/miss.length*100}%;background:var(--down)"></i></div>`).join(''):'<p>No mistakes logged for this account.</p>';
+  if(on('mistakes'))$('mlist').innerHTML=[...miss].reverse().map(m=>`<div class="t"><b>${esc(m.kind)}</b>${+m.cost?', '+money(+m.cost):''}<p>${esc(label(byId[m.trade]))}</p>${line('Note',m.note)}<button data-md="${esc(m.id)}">${armed==='m'+m.id?'Tap again to delete':'Delete'}</button></div>`).join('')||'<p>Nothing yet.</p>';
+  if(on('reports'))drawReport(c,before);if(on('score'))drawScore(c,before,a);
+  if(selDay&&on('day')){
+    const done=c.filter(t=>day(t)===selDay),live_=all.filter(t=>t.status==='Open'&&t.date===selDay),tot=done.reduce((a,t)=>a+ +t.pnl,0),n=k=>done.filter(t=>result(t)===k).length;
+    const head=t=>`<b>${esc(t.pair)}</b> ${t.dir==='Buy'?'BUY':'SELL'} <span class="${t.status==='Closed'?cls(+t.pnl):''}">${t.status==='Closed'?money(+t.pnl):'Open'}</span><small>Entry ${esc(t.entry||'–')}, exit ${esc(t.exit||'–')}, ${esc(t.lots||'–')} lots</small>`;
+    const item=t=>box(t,head(t),entry(t)+(t.status==='Closed'?line('Outcome',t.how||result(t))+line('Closed',t.closedAt?.replace('T',' '))+line('Exit price',t.exit)+line('Fees',+t.fees?money(+t.fees):'')+line('Final P&L',money(+t.pnl))+line('Notes',t.review)+pics('After screenshot',t.after):'')+`<p>${buttons(t)}</p>`);
+    $('daytitle').textContent=new Date(selDay+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    $('dayview').innerHTML=`<section><div class="grid">${stat('Realised P&amp;L',money(tot),cls(tot))}${stat('Wins',n('Win'))}${stat('Losses',n('Loss'))}${stat('Breakeven',n('Break-even'))}</div></section><section><h2>Closed this day</h2>${done.map(item).join('')||'<p>No trades closed on this date.</p>'}</section>`
+      +(live_.length?`<section><h2>Opened this day, still open</h2>${live_.map(item).join('')}</section>`:'');
+  }
+  if(on('withdrawals','dashboard'))drawWithdrawals();
+  if(on('open'))$('ideas').innerHTML=all.filter(t=>t.status==='Idea').map(full).join('')||none('No saved ideas.');
+  if(on('closed'))$('closed').innerHTML=newest.map(full).join('')||none('No closed trades yet. Close an open trade to see it here.');
+  if(on('dashboard'))$('recent').innerHTML=newest.slice(0,5).map(t=>`<div class="t row"><span>${esc(day(t))} ${esc(t.pair)}</span><span class="${cls(+t.pnl)}">${money(+t.pnl)}</span></div>`).join('')||none('Nothing closed yet.');
+  const table=(head,body)=>`<div class="scroll"><table class="stack"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${body.map(x=>`<tr>${x.map((v,i)=>`<td data-l="${head[i]}">${v}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  if(on('history'))$('list').innerHTML=rows.length?table(['Closed','Symbol','Side','P&amp;L','R','Balance after'],rows.map(t=>[esc(t.closedAt?t.closedAt.replace('T',' '):t.date),esc(t.pair),esc(t.dir),`<span class="${cls(+t.pnl)}">${money(+t.pnl)}</span>`,+t.risk>0?(t.pnl/t.risk).toFixed(2):'–',money(before[t.id]+ +t.pnl)])):none('No closed trades match.');
+  const group=(id,key)=>{const g={};c.forEach(t=>(g[key(t)||'Not set']??=[]).push(t));
+    $(id).innerHTML=c.length?table(['Name','Trades','Win rate','Net'],Object.entries(g).map(([k,v])=>{const n=sum(v.map(t=>+t.pnl));return[esc(k),v.length,Math.round(v.filter(t=>result(t)==='Win').length/v.length*100)+'%',`<span class="${cls(n)}">${money(n)}</span>`]})):none('Close a trade to see this.')};
+  if(on('analytics'))group('bytf',t=>t.tf);if(on('psychology')){group('bymood',t=>t.mood);group('byplan',t=>t.plan==='Yes'?'Followed plan':t.plan==='No'?'Broke plan':'Not recorded')}
+  if(on('psychology'))$('journal').innerHTML=[...all].reverse().filter(t=>t.notes||t.feel||t.review).map(t=>`<div class="t"><b>${esc(t.date)} ${esc(t.pair)}</b> (${esc(t.status)}, ${esc(t.mood)})${line('Idea',t.notes)}${line('Feeling',t.feel)}${line('Review',t.review)}</div>`).join('')||none('Your notes and reflections will show here.');
+  const tracked=list.filter(x=>x.firm);
+  if(on('prop'))$('props').innerHTML=tracked.map(x=>{
+    const st=+x.start,done=inAcc(x.id).filter(t=>t.status==='Closed'),total=sum(done.map(t=>+t.pnl)),todayPl=sum(done.filter(t=>day(t)===today()).map(t=>+t.pnl));
+    const bar=(name,used,limit)=>limit>0&&st>0?`<p>${name}: ${money(used)} of ${money(st*limit/100)}${used>=st*limit/100?' (reached)':''}</p><progress max="${st*limit/100}" value="${used}" aria-label="${name}"></progress>`:`<p>${name}: not set. Add the limit and a starting balance in Settings.</p>`;
+    return `<section><h2>${esc(x.firm)}: ${esc(x.name)}</h2><p>${esc(x.phase)}, balance ${money(balance(x.id))}, ${inAcc(x.id).filter(t=>t.status==='Open').length} open</p>`
+      +bar('Profit target',Math.max(0,total),+x.target)+bar('Daily loss today',Math.max(0,-todayPl),+x.daily)+bar('Total drawdown from start',Math.max(0,-total),+x.maxDD)+'</section>';
+  }).join('')+(tracked.length?'<p>Based on closed trades and your starting balance only. Open losses and trailing drawdown aren’t counted, so check your firm’s own dashboard.</p>':'<section><p>No prop accounts yet. In <a href="#preferences">Settings</a>, add or edit an account and fill in the prop firm name and rules.</p></section>');
+  if(on('preferences'))$('accs').innerHTML=list.map(x=>`<div class="t row"><span>${esc(x.name)}: ${money(balance(x.id))}</span><span><button data-ae="${esc(x.id)}">Edit</button> ${x.id!=='main'&&!inAcc(x.id).length&&!wds(x.id).length?`<button data-ad="${esc(x.id)}">Delete</button>`:''}</span></div>`).join('');
+  
+  if(on('preferences'))$('syms').innerHTML=symbols().map(s=>`<button data-s="${esc(s)}" aria-label="Remove ${esc(s)}">${esc(s)} ✕</button>`).join('');
+  if(on('preferences'))$('tfs').innerHTML=timeframes().map(x=>`<button data-tf="${esc(x)}" aria-label="Remove ${esc(x)}">${esc(x)} ✕</button>`).join('')||'<p>No timeframes.</p>';
+  drawn[pg]=ver;
+}
+
+const DEFTF=['M1','M5','M15','M30','H1','H4','D1','W1'];
+const timeframes=()=>meta.find(m=>m.id==='timeframes')?.list||DEFTF;
+const tfMin=x=>{let m,u,n;if(m=/^([MHDW])(\d+)$/.exec(x)){u=m[1];n=+m[2]}else if(m=/^(\d+)([MHDW])$/.exec(x)){u=m[2];n=+m[1]}else return 1e9;return n*{M:1,H:60,D:1440,W:10080}[u]};
+function drawTf(extra){const s=F('tf'),v=extra??s.value,l=[...timeframes()];if(v&&v!=='__new'&&!l.includes(v))l.push(v);
+  options(s,[['','Not set'],...l.map(x=>[x,x]),['__new','+ Add new timeframe…']],v==='__new'?'':v)}
+async function addTf(raw){
+  const v=String(raw).trim().toUpperCase().replace(/\s+/g,'');
+  if(!/^[A-Z0-9]{1,8}$/.test(v)){toast('Use letters and numbers only, like H2 or M10.','err');return}
+  const l=timeframes();if(l.includes(v)){toast(v+' is already in your list.');return v}
+  if(flight.has('tf'))return;flight.add('tf');
+  try{await put(true,'timeframes',{type:'tf',list:[...l,v].sort((a,b)=>tfMin(a)-tfMin(b))});toast('Timeframe '+v+' added.');return v}
+  catch(e){fail()}finally{flight.delete('tf')}
+}
+const skey=s=>String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');
+const num=v=>Math.max(0,parseFloat(String(v).replace(',','.'))||0);
+let rrSel=0;
+const usd2=n=>(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const rrTp=(risk,r)=>risk>0&&r>0?Math.round((risk*r+1e-9)*100)/100:0;
+function plan(){
+  window.ddMarkRisk&&window.ddMarkRisk();
+  const risk=num(F('risk').value),tp=rrTp(risk,rrSel),lab=String(+rrSel.toFixed(4));
+  document.querySelectorAll('#rrchips button').forEach(b=>b.setAttribute('aria-pressed',String(rrSel>0&&+b.dataset.rr===rrSel)));
+  $('rsl').innerHTML=risk>0?`<span class="down">${usd2(-risk)}</span>`:'-';
+  $('rtp').innerHTML=tp>0?`<span class="up">${usd2(tp)}</span>`:'-';
+  $('rrmsg').textContent=tp>0?`${usd2(risk)} risk × ${lab} = ${usd2(tp)} potential profit (1:${lab})`:rrSel>0?'Enter a risk amount to see the take profit.':risk>0?'Pick a risk-to-reward ratio to see the take profit.':'';
+}
+function check(){
+  const a=account(F('account').value),dir=F('dir').value,buy=dir==='Buy',e=+F('entry').value,sl=+F('sl').value,tp=+F('tp').value,risk=num(F('risk').value),b=balance(a.id,editing),out=[];
+  const add=(c,m)=>out.push(`<li class="${c}">${m}</li>`);
+  if(e&&sl&&(buy?sl>=e:sl<=e))add('down',`✗ For a ${dir}, stop loss must be ${buy?'below':'above'} entry`);
+  if(e&&tp&&(buy?tp<=e:tp>=e))add('down',`✗ For a ${dir}, take profit must be ${buy?'above':'below'} entry`);
+  if(risk>0&&b>0&&risk/b*100>a.maxRisk)add('down',`✗ Risk is above your ${+a.maxRisk}% limit`);
+  const rr=e&&sl&&tp&&e!==sl?Math.abs(tp-e)/Math.abs(e-sl):0,gain=risk>0&&rr?risk*rr:0;
+  $('sizemsg').textContent=risk>0?(b>0?`${pct(risk,b)} of your ${money(b)} balance`:'Add a starting balance in Settings to see the risk %.'):(b>0?'Type the risk in dollars or percent, or tap a quick pick.':'Type the risk in dollars. Add a starting balance in Settings to use risk %.');
+  const mx=+a.maxRisk||0,ch=b>0&&mx>0?[mx/4,mx/2,mx].map(v=>`<button type="button" data-p="${v}">${+v.toFixed(2)}%</button>`).join(''):'';
+  if($('riskchips').dataset.h!==ch){$('riskchips').dataset.h=ch;$('riskchips').innerHTML=ch}
+  $('rk').innerHTML=risk>0?`<span class="down">${money(-risk)}</span><br>${pct(risk,b)}`:'-<br>-';
+  $('rw').innerHTML=gain>0?`<span class="up">${money(gain)}</span><br>${pct(gain,b)}`:'-<br>-';
+  $('ratio').innerHTML=rr?`<span class="${rr>=a.minRR-1e-9?'up':'down'}">Risk to reward 1:${rr.toFixed(2)} (minimum 1:${+a.minRR})</span>`:'';
+  $('check').innerHTML=out.join('');
+  plan();
+}
+let pending=[],imgBusy=Promise.resolve();
+const IMG_MAX=1600,IMG_Q=.85;
+// Resize large screenshots and re-encode as WebP (JPEG if the browser can't write WebP). Falls back to the original on any problem.
+async function optimizeImage(file){
+  try{
+    if(!/^image\/(png|jpeg|webp)$/.test(file.type))return file;
+    let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await createImageBitmap(file)}
+    const sc=Math.min(1,IMG_MAX/Math.max(bmp.width,bmp.height)),w=Math.max(1,Math.round(bmp.width*sc)),h=Math.max(1,Math.round(bmp.height*sc));
+    const paint=bg=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');if(bg){g.fillStyle=bg;g.fillRect(0,0,w,h)}g.imageSmoothingQuality='high';g.drawImage(bmp,0,0,w,h);return cv};
+    const enc=(cv,t,q)=>new Promise(r=>cv.toBlob(r,t,q));
+    let blob=await enc(paint(),'image/webp',IMG_Q);
+    if(!blob||blob.type!=='image/webp')blob=await enc(paint('#fff'),'image/jpeg',.85);
+    bmp.close?.();
+    if(!blob||(sc===1&&blob.size>=file.size))return file;
+    return new File([blob],file.name.replace(/\.[^.]+$/,'')+(blob.type==='image/webp'?'.webp':'.jpg'),{type:blob.type});
+  }catch(e){return file}
+}
+const dataUrl=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+function drawShots(){
+  const items=[...shots.map(i=>({k:'x',id:i,src:'/_blob/'+i})),...pending.map((x,n)=>({k:'p',id:n,src:x.src}))];
+  while(items.length<3)items.push(null);
+  if(items.every(Boolean)&&items.length<6)items.push(null);
+  $('shots').innerHTML=items.map(x=>x?`<button type="button" data-${x.k}="${esc(x.id)}" aria-label="Remove screenshot"><img src="${esc(x.src)}" alt="Screenshot"><b>✕</b></button>`:`<button type="button" data-add="1" aria-label="Add screenshot"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M3 4V1h2v3h3v2H5v3H3V6H0V4zm3 6V7h3V4h7l1.8 2H21a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V10zm7 9a5 5 0 100-10 5 5 0 000 10zm0-2a3 3 0 110-6 3 3 0 010 6z"/></svg></button>`).join('');
+}
+const PAGES=['withdrawals','calendar','goals','reports','score','playbook','mistakes','dashboard','open','closed','history','analytics','psychology','prop','preferences'];
+function go(id){document.body.dataset.v=id;document.querySelectorAll('.page').forEach(d=>d.hidden=d.id!=='p-'+id);if(id!=='form'&&drawn[id]!==ver)renderNow();document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+(id==='day'?'calendar':id)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));window.scrollTo(0,0);const a=document.querySelector('#nav [aria-current]');if(a)a.closest('details').open=true;document.body.classList.remove('drawer')}
+function route(){const h=location.hash.slice(1);shut();
+  if(/^day-\d{4}-\d\d-\d\d$/.test(h)){selDay=h.slice(4);render();return go('day')}selDay='';go(PAGES.includes(h)?h:'dashboard')}
+function open_(id){if(location.hash==='#'+id)go(id);else location.hash=id}
+const result_=()=>$('resbox').hidden=F('status').value!=='Closed';
+function lock(st){for(const o of F('status').options)o.disabled=st==='Closed'?o.value!=='Closed':o.value==='Closed'}
+function reset(){f.reset();rrSel=0;$('rules').textContent='';lock();F('date').value=today();F('time').value=new Date().toTimeString().slice(0,5);F('account').value=cur;editing=null;stamped=false;shots=[];removed=[];$('more').open=false;pending=[];$('tfadd').hidden=true;$('tfnew').value='';$('err').textContent='';drawShots();check();result_()}
+function resetAcc(){af.reset();editAcc=null;$('at').textContent='Add an account'}
+function keep(){try{localStorage.setItem('tradebook',JSON.stringify(trades));localStorage.setItem('tradebook-meta',JSON.stringify(meta))}catch(e){say('This browser can’t save. Export a CSV before closing.')}}
+async function put(isMeta,id,data){
+  const c=isMeta?mcol:col;if(c)await c.doc(id).set(data);
+  const next=(isMeta?meta:trades).filter(x=>x.id!==id).concat({...data,id});
+  if(isMeta)meta=next;else trades=next;if(!c)keep();render();
+}
+async function drop(isMeta,id){
+  const c=isMeta?mcol:col;if(c)await c.doc(id).delete();
+  if(isMeta)meta=meta.filter(x=>x.id!==id);else trades=trades.filter(x=>x.id!==id);if(!c)keep();render();
+}
+const stamp=t=>t.date+(t.time?' '+t.time:'');
+const unused=ids=>ids.filter(i=>!trades.some(t=>[...(t.shots||[]),...(t.after||[])].includes(i))).forEach(i=>assets?.delete(i).catch(()=>{}));
+const plays=()=>meta.filter(m=>m.type==='play');
+const stratName=t=>plays().find(x=>x.id===t.strat)?.name||t.setup;
+function session(t){if(!t.time)return'No time saved';const h=new Date(t.date+'T'+t.time).getUTCHours();return h<7?'Asia':h<12?'London':h<16?'London/NY overlap':h<21?'New York':'Late'}
+const weekday=t=>['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date(t.date+'T12:00').getDay()];
+const rrAmt=(t,r)=>+t.rrPlan>0?{slUsd:r>0?String(r):'',tpUsd:rrTp(r,+t.rrPlan)>0?String(rrTp(r,+t.rrPlan)):''}:{};
+const rrOf=t=>+t.entry&&+t.sl&&+t.tp&&+t.entry!==+t.sl?Math.abs(t.tp-t.entry)/Math.abs(t.entry-t.sl):null;
+function bounds(){const v=$('range').value;if(v==='custom')return[$('from').value,$('to').value];if(!v)return['',''];const d=new Date(today()+'T12:00');if(v==='month')d.setDate(1);else d.setDate(d.getDate()-29);return[d.toISOString().slice(0,10),today()]}
+let curvePts=[],rOff=0,repRows=[],repTitle='';
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function period(off){const d=new Date(today()+'T12:00'),week=$('rtype').value==='week';
+  if(week){d.setDate(d.getDate()-(d.getDay()+6)%7+off*7);const e=new Date(d);e.setDate(e.getDate()+6);return[iso(d),iso(e)]}
+  if($('rtype').value==='year')return[iso(new Date(d.getFullYear()+off,0,1,12)),iso(new Date(d.getFullYear()+off,11,31,12))];
+  return[iso(new Date(d.getFullYear(),d.getMonth()+off,1,12)),iso(new Date(d.getFullYear(),d.getMonth()+off+1,0,12))]}
+function summary(list){
+  const sum=x=>x.reduce((a,b)=>a+b,0),w=list.filter(t=>result(t)==='Win'),l=list.filter(t=>result(t)==='Loss'),by=[...list].sort((a,b)=>b.pnl-a.pnl);
+  const top=key=>{const g={};list.forEach(t=>{const k=key(t);if(k!=='No time saved')g[k]=(g[k]||0)+ +t.pnl});const e=Object.entries(g).sort((a,b)=>b[1]-a[1])[0];return e&&e[1]>0?`${e[0]} (${money(e[1])})`:'–'};
+  const ids=new Set(list.map(t=>t.id)),m={};meta.filter(x=>x.type==='miss'&&ids.has(x.trade)).forEach(x=>m[x.kind]=(m[x.kind]||0)+1);const mk=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];
+  const tr=t=>t?`${money(+t.pnl)} ${t.pair}`:'–';
+  return[['Total trades',list.length],['Winning trades',w.length],['Losing trades',l.length],['Win rate',list.length?Math.round(w.length/list.length*100)+'%':'–'],['Net P&L',money(sum(list.map(t=>+t.pnl)))],
+    ['Profit factor',l.length?(sum(w.map(t=>+t.pnl))/-sum(l.map(t=>+t.pnl))).toFixed(2):'–'],['Best trade',tr(by[0])],['Worst trade',tr(by.at(-1))],['Best instrument',top(t=>t.pair)],['Best session',top(session)],['Top mistake',mk?`${mk[0]} × ${mk[1]}`:'–']]}
+function drawReport(c){
+  const inP=([a,b])=>c.filter(t=>day(t)>=a&&day(t)<=b),now=period(rOff),prev=period(rOff-1),x=summary(inP(now)),y=summary(inP(prev));
+  repRows=x.map((v,i)=>[v[0],String(v[1]),String(y[i][1])]);repTitle=`${{week:'Weekly',month:'Monthly',year:'Yearly'}[$('rtype').value]} report: ${now[0]} to ${now[1]} (${account(cur).name})`;
+  $('rtitle').textContent=`${now[0]} to ${now[1]}`;$('rnext').disabled=rOff>=0;
+  $('report').innerHTML=`<div class="scroll"><table><tr><th>Metric</th><th>This period</th><th>Previous</th></tr>${repRows.map(v=>`<tr><td>${v[0].replace('&','&amp;')}</td><td><b>${esc(v[1])}</b></td><td>${esc(v[2])}</td></tr>`).join('')}</table></div>`;
+}
+const BEHAVE=['Revenge trading','Overtrading','FOMO','Breaking trading rules','Closing trades too early','Moving SL unnecessarily','Entering without confirmation'];
+function scoreOf(list,before,a){
+  const R={n:0,ok:0,why:{}},D={n:0,ok:0,why:{}},S={n:0,ok:0,why:{}},risks=[],MK={},PL=plays();
+  meta.forEach(x=>{if(x.type==='miss')(MK[x.trade]??=[]).push(x.kind)});
+  const test=(C,ok,why)=>{C.n++;if(ok)C.ok++;else C.why[why]=(C.why[why]||0)+1};
+  list.forEach(t=>{
+    const m=MK[t.id]||[],rr=rrOf(t);
+    if(+t.risk>0&&before[t.id]>0){const q=t.risk/before[t.id]*100;risks.push(q);test(R,q<=a.maxRisk+1e-9,'Risk above your limit')}
+    if(rr!==null)test(R,rr>=a.minRR-1e-9,'Planned reward below your minimum');
+    if(m.includes('Moving SL unnecessarily'))test(R,false,'Stop loss moved');
+    const bad=m.find(k=>BEHAVE.includes(k));
+    if(bad||t.plan)test(D,!bad&&t.plan!=='No',bad||'Plan not followed');
+    const s=PL.find(x=>x.id===t.strat);if(!s)return;
+    const has=(txt,v)=>txt.split(/[,;]+/).map(skey).filter(Boolean).includes(skey(v));
+    if(s.pairs)test(S,has(s.pairs,t.pair),'Instrument not in the strategy');
+    if(s.tfs&&t.tf)test(S,has(s.tfs,t.tf),'Timeframe not in the strategy');
+    if(t.plan||m.includes('Entering without confirmation'))test(S,t.plan!=='No'&&!m.includes('Entering without confirmation'),'Entry rules not followed');
+  });
+  let cons=null;if(risks.length>=3){const mean=risks.reduce((x,y)=>x+y)/risks.length;cons=Math.max(0,Math.round(100-Math.sqrt(risks.reduce((x,v)=>x+(v-mean)**2,0)/risks.length)/mean*100))}
+  const pc=C=>C.n?Math.round(C.ok/C.n*100):null,why=C=>Object.entries(C.why).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`${k} (${v})`).join(', ');
+  const cats=[['Risk management',pc(R),30,why(R)],['Trading discipline',pc(D),30,why(D)],['Strategy adherence',pc(S),20,why(S)],['Consistency',cons,20,'Keep risk per trade similar']];
+  const have=cats.filter(x=>x[1]!==null),wt=have.reduce((x,v)=>x+v[2],0);
+  return{cats,total:wt?Math.round(have.reduce((x,v)=>x+v[1]*v[2],0)/wt):null};
+}
+function drawScore(c,before,a){
+  const n=+$('srange').value,d=new Date(today()+'T12:00');d.setDate(d.getDate()-n+1);const list=n?c.filter(t=>day(t)>=iso(d)):c,{cats,total}=scoreOf(list,before,a);
+  const weak=cats.filter(x=>x[1]!==null&&x[1]<70);
+  $('score').innerHTML=`<div class="ring" style="--v:${total??0}"><b>${total??'–'}</b><span>out of 100</span></div><p style="text-align:center">Based on ${list.length} closed trade${list.length===1?'':'s'}${list.length<10?'. Treat it as early until you have 10 or more.':''}</p>`
+   +cats.map(x=>`<p class="row"><span>${x[0]}</span><b>${x[1]??'Not enough data'}</b></p><progress max="100" value="${x[1]??0}" aria-label="${x[0]}"></progress>`).join('')
+   +`<h3>Needs improvement</h3>`+(weak.map(x=>`<p><b>${x[0]}:</b> ${esc(x[3])}</p>`).join('')||`<p>${total===null?'Close some trades to get a score.':'No category is below 70.'}</p>`);
+}
+function pdf(lines){
+  const clean=t=>t.replace(/[–—]/g,'-').replace(/×/g,'x').replace(/[^\x20-\x7e]/g,'?').replace(/[\\()]/g,'\\$&');
+  const body=lines.map((t,i)=>`BT /F1 ${i?11:14} Tf 40 ${800-i*22} Td (${clean(t)}) Tj ET`).join('\n');
+  const o=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>','<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 4 0 R>>>>/Contents 5 0 R>>','<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>',`<</Length ${body.length}>>\nstream\n${body}\nendstream`];
+  let out='%PDF-1.4\n';const at=o.map((x,i)=>{const n=out.length;out+=`${i+1} 0 obj\n${x}\nendobj\n`;return n});const xr=out.length;
+  return out+`xref\n0 6\n0000000000 65535 f \n${at.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
+}
+async function save(filename,data){
+  if(!dl)return toast('Export isn’t available in this view.','err');
+  if(flight.has('save-'+filename))return;flight.add('save-'+filename);
+  try{await dl.save({filename,data});toast('File exported.')}catch(e){toast('The file wasn’t saved.','err')}
+  flight.delete('save-'+filename)}
+let selDay='',editW=null;
+function drawWithdrawals(){
+  const wf=$('wf'),opts=accounts().map(a=>[a.id,a.firm?`${a.firm}: ${a.name}`:a.name]),names=Object.fromEntries(opts);
+  options(wf.elements.account,opts,wf.elements.account.value||cur);options($('wfilter'),[['','All accounts'],...opts],$('wfilter').value);
+  const list=wds($('wfilter').value).sort((a,b)=>b.date.localeCompare(a.date)),sum=(x,k)=>x.reduce((s,w)=>s+ +w[k]||s,0),by=(x,v)=>x.filter(w=>w.status===v),paid=by(list,'Paid');
+  const st=(k,v)=>`<div class="stat"><span>${k}</span><b>${v}</b></div>`;
+  $('wstats').innerHTML=st('Total withdrawals',list.length)+st('Total requested',money(sum(list,'amount')))+st('Received',money(sum(paid,'net')))+st('Pending',money(sum(by(list,'Pending'),'amount')))+st('Fees paid',money(sum(paid,'fees')));
+  const row=(k,v)=>v?`<p><b>${k}:</b> ${esc(v)}</p>`:'',open=new Set([...document.querySelectorAll('#wlist details[open]')].map(d=>d.dataset.id));
+  $('wlist').innerHTML=list.map(w=>`<details class="t wd" data-id="${esc(w.id)}" ${open.has(w.id)?'open':''}><summary>${esc(w.date)} <b>${money(+w.amount)}</b> <span class="badge ${esc(w.status)}">${esc(w.status)}</span></summary>${row('Account',names[w.account]||'Removed account')}${row('Method',w.method)}${row('Reference',w.ref)}${row('Fees',money(+w.fees||0))}${row('Net received',money(+w.net))}${row('Notes',w.notes)}<p><button data-we="${esc(w.id)}">Edit</button> <button data-wd="${esc(w.id)}">${armed==='w'+w.id?'Tap again to delete':'Delete'}</button></p></details>`).join('')||'<p>No withdrawals recorded.</p>';
+  const mine=wds(cur).sort((a,b)=>b.date.localeCompare(a.date)),pend=by(mine,'Pending'),last=mine[0];
+  $('wsum').innerHTML=`<h2>Withdrawals</h2><div class="grid">${st('Received',money(sum(by(mine,'Paid'),'net')))}${st('Latest',last?`${money(+last.amount)} <small>${esc(last.status)}, ${esc(last.date)}</small>`:'None')}${st('Pending',pend.length?`${money(sum(pend,'amount'))} <small>${pend.length} request${pend.length>1?'s':''}</small>`:'$0')}</div>`;
+}
+const fail=()=>toast('That change didn’t save. Try again.','err');
+
+const syncPct=()=>{const b=balance(account(F('account').value).id,editing),u=num(F('risk').value);$('riskpct').value=b>0&&u>0?String(+(u/b*100).toFixed(2)):''};
+const fromPct=v=>{const b=balance(account(F('account').value).id,editing);F('risk').value=b>0&&v>0?String(Math.round(b*v)/100):''};
+f.oninput=ev=>{const n=ev.target.name;if(n==='date'||n==='time')stamped=true;
+  if(ev.target.id==='riskpct')fromPct(num(ev.target.value));else if(n==='risk'||n==='account')syncPct();
+  check();result_()};
+$('rrchips').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const v=+b.dataset.rr;rrSel=rrSel===v?0:v;$('rrcustom').value='';check()};
+const parseRR=v=>{const p=String(v).replace(',','.').split(':').map(x=>parseFloat(x));const r=p.length>1?(p[0]>0&&p[1]>0?p[1]/p[0]:0):(p[0]>0?p[0]:0);return +r.toFixed(4)};
+$('rrcustom').oninput=()=>{rrSel=parseRR($('rrcustom').value)};
+$('riskchips').onclick=ev=>{const v=+ev.target.dataset.p;if(!v)return;$('riskpct').value=String(+v.toFixed(2));fromPct(v);check()};
+f.onsubmit=async ev=>{
+  ev.preventDefault();$('err').textContent='';
+  if(F('status').value==='Open'&&['entry','sl','risk'].some(k=>!(+F(k).value>0))){const m='An open trade needs an entry price, stop loss and risk amount.';$('err').textContent=m;toast(m,'err');return}
+  if(flight.has('save'))return;flight.add('save');busyBtn($('save'),1);
+  const wasEdit=editing;
+  try{
+    await imgBusy;
+    const old=trades.find(x=>x.id===editing);
+    if(editing&&F('status').value==='Open'&&(await fresh(editing))?.status!=='Open')throw 0;
+    while(pending.length){const up=await assets.upload(pending[0].file);shots.push(up.id);pending.shift()}
+    if(!editing&&!stamped){F('date').value=today();F('time').value=new Date().toTimeString().slice(0,5)}
+    const data=Object.fromEntries(KEYS.map(k=>[k,F(k).value.trim()]));data.shots=shots;
+    const d=data;
+    {const rk=num(data.risk);Object.assign(data,{rrPlan:rrSel>0?String(rrSel):'',slUsd:rk>0?String(rk):'',tpUsd:rrTp(rk,rrSel)>0?String(rrTp(rk,rrSel)):''})}
+    if(d.status==='Open'&&!(+d.risk>0))throw 1;
+    if(d.status==='Closed'&&d.pnl==='')throw 2;
+    data.after=old?.after||[];data.fees=old?.fees||'';if(data.status!=='Closed')Object.assign(data,{fees:'',pnl:'',exit:'',how:'',closedAt:''});
+    await put(false,editing||uid(),data);
+    unused(removed);
+    cur=data.account;view=new Date(data.date+'T12:00');reset();render();open_(data.status==='Closed'?'closed':'open');
+    toast(wasEdit?'Trade updated.':data.status==='Closed'?'Closed trade saved.':data.status==='Idea'?'Idea saved.':'Trade saved.');
+  }catch(e){drawShots();const m=e===1?'Enter the amount you are risking in USD.':e===2?'Enter the final P&L from your broker.':'Couldn’t save. Your entry is still here, so try again.';$('err').textContent=m;toast(m,'err')}
+  flight.delete('save');busyBtn($('save'),0);
+};
+$('shots').onclick=ev=>{const d=ev.target.closest('button')?.dataset;if(!d)return;
+  if(d.add)return $('file').click();
+  if(d.x){shots=shots.filter(i=>i!==d.x);removed.push(d.x)}else pending.splice(+d.p,1);drawShots()};
+$('file').onchange=()=>{const file=$('file').files[0];$('file').value='';if(!file)return;
+  imgBusy=imgBusy.then(async()=>{try{const small=await optimizeImage(file);pending.push({file:small,src:await dataUrl(small)});drawShots()}catch(e){toast('Couldn’t add that image.','err')}})};
+$('find').onclick=ev=>{ev.preventDefault();F('pair').value='';F('pair').focus();F('pair').showPicker?.();check()};
+
+const fresh=async id=>col?(await col.doc(id).get()).data():trades.find(x=>x.id===id);
+const cf=$('cf'),C=k=>cf.elements[k];let closing=null,busy=false,autoPnl=false;
+const shut=()=>{closing=null;autoPnl=false;cf.reset();$('cerr').textContent='';if($('closebox').open)$('closebox').close()};
+$('closebox').oncancel=ev=>{ev.preventDefault();if(!busy)shut()};
+function startClose(id){
+  const t=trades.find(x=>x.id===id);if(t?.status!=='Open')return;
+  shut();closing=id;$('ct').textContent='Close Trade: '+t.pair;C('size').value=t.lots||'';
+  const d=new Date();C('closedAt').value=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);C('review').value=t.review||'';preview();
+  $('closebox').showModal();
+}
+const usd2s=n=>(n>0?'+':n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const savedPnl=(t,how)=>how==='Take Profit'?(+t.tpUsd>0?+t.tpUsd:null):how==='Stop Loss'?(+t.slUsd>0?-t.slUsd:null):how==='Breakeven'?0:null;
+function preview(){
+  const t=trades.find(x=>x.id===closing);if(!t)return null;
+  const how=C('how').value,src={'Take Profit':t.tp,'Stop Loss':t.sl,'Breakeven':t.entry}[how];
+  C('exit').readOnly=src!==undefined;if(src!==undefined)C('exit').value=src;
+  const whole=+t.lots,size=+C('size').value||whole,risk=+t.risk>0?(whole>0?t.risk*Math.min(1,size/whole):+t.risk):0,rr=rrOf(t);
+  const final=C('pnl').value===''?undefined:+C('pnl').value;
+  const sv=savedPnl(t,how),lbl={'Take Profit':'TP','Stop Loss':'SL','Breakeven':'Break even'}[how];
+  const note=lbl?(sv===null?`This trade has no saved ${lbl} P&amp;L. Type the P&amp;L from your broker.`:`${lbl} P&amp;L from your open trade: <b>${usd2s(sv)}</b>. You can still edit it.`):'';
+  $('cout').innerHTML=(note?note+'<br>':'')+(src===''?'<span class="down">This trade has no price for that option. Edit the trade or use Manual Close.</span><br>':'')
+    +(risk>0?`Planned risk ${money(risk)}${rr?`, planned reward ${money(risk*rr)}`:''}. Type the net P&amp;L from your broker.`:'Type the net P&amp;L from your broker.');
+  return{final};
+}
+cf.oninput=ev=>{
+  const n=ev.target.name;
+  if(n==='how'){
+    const t=trades.find(x=>x.id===closing),v=ev.target.value;
+    if(v==='Manually Closed'){C('exit').value='';if(autoPnl){C('pnl').value='';autoPnl=false}}
+    else if(t){const sv=savedPnl(t,v);C('pnl').value=sv===null?'':sv.toFixed(2);autoPnl=true}
+  }else if(n==='pnl')autoPnl=false;
+  preview()};
+cf.onsubmit=async ev=>{
+  ev.preventDefault();if(busy||!closing)return;
+  const id=closing,how=C('how').value,pv=preview(),at=C('closedAt').value,bad=m=>{$('cerr').textContent=m;toast(m,'err')};
+  const t0=trades.find(x=>x.id===id);
+  if(at<t0.date+'T'+(t0.time||'00:00'))return bad('The closing time is before the opening time.');
+  const size=+C('size').value,whole=+t0.lots;
+  if(whole&&!(size>0&&size<=whole+1e-9))return bad(`Size closed must be above 0 and no more than ${whole}.`);
+  if(!(+C('exit').value>0))return bad('Enter the exit price.');
+  if(pv.final===undefined)return bad('Enter the net P&L from your broker.');
+  busy=true;busyBtn($('cgo'),1);
+  try{
+    const t=await fresh(id);
+    if(t?.status!=='Open'||+t.lots!==whole){shut();open_('open');toast('That trade is already closed or was removed.','err');}
+    else{
+      const after=[];for(const file of [...$('after').files])after.push((await assets.upload(await optimizeImage(file))).id);
+      const done={...t,status:'Closed',exit:C('exit').value,pnl:String(pv.final),how,closedAt:at,fees:C('fees').value,review:C('review').value.trim(),after};
+      const part=whole&&size<whole-1e-9;
+      if(part){
+        const risk=+t.risk?Math.round(t.risk*size/whole*100)/100:0;
+        await put(false,uid(),{...done,lots:String(size),risk:risk?String(risk):'',...rrAmt(t,risk)});
+        await put(false,id,{...t,lots:String(Math.round((whole-size)*1e4)/1e4),risk:risk?String(Math.round((t.risk-risk)*100)/100):t.risk,...rrAmt(t,risk?Math.round((t.risk-risk)*100)/100:+t.risk)});
+      }else await put(false,id,{...done,lots:t.lots});
+      if(editing===id)reset();view=new Date(at);shut();render();open_(part?'open':'closed');toast(part?'Part closed. The rest is still open.':'Trade closed.');
+    }
+  }catch(e){bad('Couldn’t close the trade. Your entries are still here, so try again.')}
+  busy=false;busyBtn($('cgo'),0);
+};
+$('ccancel').onclick=shut;
+$('newopen').onclick=()=>{reset();F('status').value='Open';result_();go('form')};
+$('dayview').onclick=$('opens').onclick=$('ideas').onclick=$('closed').onclick=async ev=>{
+  const {e,d,c,r,m}=ev.target.dataset;
+  if(m){$('mf').elements.trade.value=m;open_('mistakes')}
+  if(r){
+    if(flight.has('r'+r))return;
+    if(armed!=='r'+r){armed='r'+r;render();return}
+    armed=null;flight.add('r'+r);const b=ev.target.closest('button');busyBtn(b,1);
+    try{const t=await fresh(r);await put(false,r,{...t,status:'Open',fees:'',pnl:'',exit:'',how:'',closedAt:''});open_('open');toast('Trade moved back to open.')}catch(x){fail()}
+    flight.delete('r'+r);if(b?.isConnected)busyBtn(b,0);
+  }
+  if(c)startClose(c);
+  if(e){const t=norm(trades.find(x=>x.id===e));reset();editing=e;stamped=true;drawTf(t.tf);KEYS.forEach(k=>{F(k).value=t[k]??''});syncPct();rrSel=+t.rrPlan>0?+t.rrPlan:0;$('rrcustom').value=rrSel&&![2,3,4,5].includes(rrSel)?'1:'+rrSel:'';shots=[...(t.shots||[])];drawShots();lock(t.status);check();result_();$('more').open=true;go('form')}
+  if(d){
+    if(flight.has('d'+d))return;
+    if(armed!==d){armed=d;render();return}
+    armed=null;const gone=trades.find(x=>x.id===d),old=[...(gone?.shots||[]),...(gone?.after||[])];
+    flight.add('d'+d);const b=ev.target.closest('button');busyBtn(b,1);
+    try{await drop(false,d);unused(old);if(editing===d)reset();if(closing===d)shut();toast('Trade deleted.')}catch(x){fail()}
+    flight.delete('d'+d);if(b?.isConnected)busyBtn(b,0);
+  }
+};
+af.onsubmit=async ev=>{
+  ev.preventDefault();if(flight.has('acc'))return;flight.add('acc');busyBtn($('asave'),1);const was=editAcc,id=editAcc||uid(),E=af.elements;
+  try{await put(true,id,{type:'acc',name:E.name.value.trim(),start:+E.start.value,maxRisk:+E.maxRisk.value,minRR:+E.minRR.value,firm:E.firm.value.trim(),phase:E.phase.value,target:+E.target.value,daily:+E.daily.value,maxDD:+E.maxDD.value});cur=id;resetAcc();render();check();toast(was?'Account updated.':'Account added.')}catch(e){fail()}
+  flight.delete('acc');busyBtn($('asave'),0);
+};
+$('accs').onclick=async ev=>{
+  const {ae,ad}=ev.target.dataset;
+  if(ae){const a=account(ae);editAcc=ae;['name','start','maxRisk','minRR','firm','phase','target','daily','maxDD'].forEach(k=>af.elements[k].value=a[k]??(k==='phase'?'Challenge':''));$('at').textContent='Edit account';af.scrollIntoView()}
+  if(ad&&!flight.has('ad'+ad)){flight.add('ad'+ad);ev.target.disabled=true;try{await drop(true,ad);toast('Account deleted.')}catch(e){fail();ev.target.disabled=false}flight.delete('ad'+ad)}
+};
+const saveSyms=async(list,msg)=>{if(flight.has('sym'))return;flight.add('sym');busyBtn($('ssave'),1);
+  try{await put(true,'symbols',{type:'sym',list});toast(msg)}catch(e){fail()}
+  flight.delete('sym');busyBtn($('ssave'),0)};
+$('sf').onsubmit=ev=>{ev.preventDefault();const v=$('sf').elements.sym.value.trim().toUpperCase();if(v)saveSyms([...new Set([...symbols(),v])],'Symbol added.');$('sf').reset()};
+$('syms').onclick=ev=>{const s=ev.target.dataset.s;if(s&&!$('ssave').disabled)saveSyms(symbols().filter(x=>x!==s),'Symbol removed.')};
+
+
+
+function rules(){const y=plays().find(x=>x.id===F('strat').value);$('rules').innerHTML=y?[['Entry',y.entry],['SL/TP',y.exit],['Instruments',y.pairs]].filter(x=>x[1]).map(x=>`<b>${x[0]}:</b> ${esc(x[1])}`).join('<br>'):''}
+F('strat').onchange=()=>{const y=plays().find(x=>x.id===F('strat').value);if(y&&!F('setup').value)F('setup').value=y.name;rules()};
+F('tf').addEventListener('change',()=>{if(F('tf').value==='__new'){F('tf').value='';$('tfadd').hidden=false;setTimeout(()=>$('tfnew').focus(),0)}});
+const tfDone=async()=>{if(flight.has('tf'))return;busyBtn($('tfgo'),1);const v=await addTf($('tfnew').value);busyBtn($('tfgo'),0);if(v){drawTf(v);F('tf').value=v;$('tfnew').value='';$('tfadd').hidden=true}};
+$('tfgo').onclick=tfDone;$('tfnew').onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();tfDone()}};
+$('tfx').onclick=()=>{$('tfadd').hidden=true;$('tfnew').value=''};
+$('tff').onsubmit=async ev=>{ev.preventDefault();busyBtn($('tfsave'),1);const v=await addTf($('tff').elements.tf.value);busyBtn($('tfsave'),0);if(v)$('tff').reset()};
+$('tfs').onclick=async ev=>{const x=ev.target.dataset.tf;if(!x||flight.has('tf'))return;flight.add('tf');
+  try{await put(true,'timeframes',{type:'tf',list:timeframes().filter(y=>y!==x)});toast('Timeframe '+x+' removed.')}catch(e){fail()}flight.delete('tf')};
+const yf=$('yf'),Y=k=>yf.elements[k];let editPlay=null;
+const resetPlay=()=>{yf.reset();editPlay=null;$('pt').textContent='Add a strategy';$('yerr').textContent=''};
+yf.onsubmit=async ev=>{ev.preventDefault();if(flight.has('ysave'))return;flight.add('ysave');busyBtn($('ysave'),1);const wasP=editPlay;
+  try{const old=plays().find(x=>x.id===editPlay),added=[];for(const file of [...(assets?$('ex').files:[])])added.push((await assets.upload(await optimizeImage(file))).id);
+    await put(true,editPlay||uid(),{type:'play',...Object.fromEntries(['name','pairs','tfs','entry','exit'].map(k=>[k,Y(k).value.trim()])),shots:[...(old?.shots||[]),...added]});resetPlay();toast(wasP?'Strategy updated.':'Strategy saved.')}
+  catch(e){$('yerr').textContent='Couldn’t save the strategy. Try again.';toast('Couldn’t save the strategy. Try again.','err')}
+  flight.delete('ysave');busyBtn($('ysave'),0)};
+$('ycancel').onclick=resetPlay;
+$('plays').onclick=async ev=>{const {pe,pd}=ev.target.dataset;
+  if(pe){const y=plays().find(x=>x.id===pe);resetPlay();editPlay=pe;['name','pairs','tfs','entry','exit'].forEach(k=>Y(k).value=y[k]||'');$('pt').textContent='Edit strategy';yf.scrollIntoView()}
+  if(pd){if(flight.has('p'+pd))return;if(armed!=='p'+pd){armed='p'+pd;render();return}armed=null;const gone=plays().find(x=>x.id===pd)?.shots||[];flight.add('p'+pd);
+    try{await drop(true,pd);gone.forEach(i=>assets?.delete(i).catch(()=>{}));if(editPlay===pd)resetPlay();toast('Strategy deleted.')}catch(e){fail()}flight.delete('p'+pd)}};
+$('mf').onsubmit=async ev=>{ev.preventDefault();if(flight.has('ms'))return;flight.add('ms');const E=$('mf').elements;busyBtn($('msave'),1);
+  try{await put(true,uid(),{type:'miss',trade:E.trade.value,kind:E.kind.value,note:E.note.value.trim(),cost:E.cost.value,at:today()});$('mf').reset();toast('Mistake saved.')}catch(e){fail()}
+  flight.delete('ms');busyBtn($('msave'),0)};
+$('mlist').onclick=async ev=>{const {md}=ev.target.dataset;if(!md||flight.has('m'+md))return;if(armed!=='m'+md){armed='m'+md;render();return}armed=null;flight.add('m'+md);try{await drop(true,md);toast('Mistake deleted.')}catch(e){fail()}flight.delete('m'+md)};
+$('range').onchange=()=>{const [a,b]=bounds();if($('range').value!=='custom'){$('from').value=a;$('to').value=b}render()};
+$('from').onchange=$('to').onchange=()=>{$('range').value='custom';render()};
+$('metric').onchange=render;
+$('rtype').onchange=()=>{rOff=0;render()};$('rprev').onclick=()=>{rOff--;render()};$('rnext').onclick=()=>{rOff++;render()};$('srange').onchange=render;
+$('rcsv').onclick=()=>save('report.csv',[['Metric','This period','Previous'],...repRows].map(x=>x.map(v=>`"${/^[=+@]/.test(v)?"'":''}${v.replace(/"/g,'""')}"`).join(',')).join('\n'));
+$('rpdf').onclick=()=>save('report.pdf',new Blob([pdf([repTitle,'','Metric: this period  |  previous',...repRows.map(x=>`${x[0]}: ${x[1]}  |  ${x[2]}`)])],{type:'application/pdf'}));
+$('curve').onpointermove=$('curve').onpointerdown=ev=>{if(curvePts.length<2)return;const b=$('curve').getBoundingClientRect(),i=Math.max(0,Math.min(curvePts.length-1,Math.round((ev.clientX-b.left)/b.width*(curvePts.length-1))));$('tip').textContent=i?`After trade ${i}: ${money(curvePts[i])}`:`Start: ${money(curvePts[0])}`};
+
+const goals=()=>meta.find(m=>m.id==='goals')?.map?.[cur]||{};
+function drawGoals(c){
+  const g=goals(),m=c.filter(t=>day(t).startsWith(today().slice(0,7))),rec=m.filter(t=>t.plan),net=m.reduce((a,t)=>a+ +t.pnl,0),pl=rec.length?Math.round(rec.filter(t=>t.plan==='Yes').length/rec.length*100):0;
+  const bar=(n,v,max,txt)=>max>0?`<p class="row"><span>${n}</span><b>${txt}</b></p><progress max="${max}" value="${Math.max(0,v)}" aria-label="${n}"></progress>`:'';
+  $('gout').innerHTML=(bar('Profit goal',net,+g.profit,`${money(net)} of ${money(+g.profit)}`)+bar('Trades closed (limit)',m.length,+g.max,`${m.length} of ${+g.max}${m.length>+g.max?', over limit':''}`)+bar('Plan followed',pl,+g.plan,rec.length?`${pl}% of ${+g.plan}%`:'Not recorded yet'))||'<p>No goals yet. Set them below.</p>';
+  if(!$('gf').contains(document.activeElement))['profit','max','plan'].forEach(k=>$('gf').elements[k].value=g[k]??'');
+}
+$('gf').onsubmit=async ev=>{ev.preventDefault();if(flight.has('goals'))return;flight.add('goals');busyBtn($('gsave'),1);const E=$('gf').elements;
+  try{await put(true,'goals',{type:'goals',map:{...meta.find(m=>m.id==='goals')?.map,[cur]:{profit:E.profit.value,max:E.max.value,plan:E.plan.value}}});toast('Goals saved.')}catch(e){fail()}
+  flight.delete('goals');busyBtn($('gsave'),0)};
+const drawer=o=>{document.body.classList.toggle('drawer',o);$('burger').setAttribute('aria-expanded',o)};
+$('burger').onclick=()=>drawer(true);$('shade').onclick=()=>drawer(false);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')drawer(false)});
+const mini=on=>{document.body.classList.toggle('mini',on);$('collapse').textContent=on?'»':'«';$('collapse').setAttribute('aria-label',on?'Expand sidebar':'Collapse sidebar');if(on)document.querySelectorAll('.grp').forEach(d=>d.open=true)};
+$('collapse').onclick=()=>{const on=!document.body.classList.contains('mini');mini(on);try{localStorage.setItem('tradebook-mini',on?'1':'')}catch(e){}};
+try{mini(!!localStorage.getItem('tradebook-mini'))}catch(e){}
+const wf=$('wf'),W=k=>wf.elements[k];
+const resetW=()=>{wf.reset();W('date').value=today();W('account').value=cur;editW=null;delete W('net').dataset.typed;$('wt').textContent='Add a withdrawal';$('werr').textContent=''};
+wf.oninput=ev=>{if(ev.target.name==='net')ev.target.dataset.typed=ev.target.value?'1':'';if(!W('net').dataset.typed)W('net').value=W('amount').value?Math.round((W('amount').value-(+W('fees').value||0))*100)/100:''};
+wf.onsubmit=async ev=>{ev.preventDefault();if(flight.has('ws'))return;
+  const d=Object.fromEntries(['account','amount','date','method','ref','fees','net','status','notes'].map(k=>[k,W(k).value.trim()])),bad=m=>{$('werr').textContent=m;toast(m,'err')};$('werr').textContent='';
+  if(d.net==='')d.net=String(Math.round((d.amount-(+d.fees||0))*100)/100);
+  if(!(+d.amount>0))return bad('Enter an amount above zero.');
+  if(+d.net<0||+d.net>+d.amount)return bad('Net received must be between 0 and the amount.');
+  const ref=d.ref.toLowerCase(),dup=wds().some(w=>w.id!==editW&&(ref&&w.ref.toLowerCase()===ref||w.account===d.account&&w.date===d.date&&+w.amount===+d.amount&&(!ref||!w.ref)));
+  if(dup)return bad('This looks like a duplicate: same reference, or same account, date and amount. Edit the existing record, or add a different reference ID.');
+  flight.add('ws');busyBtn($('wsave'),1);const wasW=editW;
+  try{await put(true,editW||'wd-'+uid(),{type:'wd',...d});resetW();toast(wasW?'Withdrawal updated.':'Withdrawal saved.')}catch(e){bad('Couldn’t save. Try again.')}
+  flight.delete('ws');busyBtn($('wsave'),0)};
+$('wcancel').onclick=resetW;$('wfilter').onchange=render;
+$('wlist').onclick=async ev=>{const {we,wd}=ev.target.dataset;
+  if(we){const w=wds().find(x=>x.id===we);resetW();editW=we;['account','amount','date','method','ref','fees','net','status','notes'].forEach(k=>W(k).value=w[k]??'');W('net').dataset.typed='1';$('wt').textContent='Edit withdrawal';wf.scrollIntoView()}
+  if(wd){if(flight.has('w'+wd))return;if(armed!=='w'+wd){armed='w'+wd;render();return}armed=null;flight.add('w'+wd);try{await drop(true,wd);if(editW===wd)resetW();toast('Withdrawal deleted.')}catch(e){fail()}flight.delete('w'+wd)}};
+window.onhashchange=route;
+$('nav').onclick=ev=>{const a=ev.target.closest('a');if(!a)return;drawer(false);if(a.getAttribute('href')===location.hash)route()};
+$('acc').onchange=()=>{shut();cur=$('acc').value;if(!editing)F('account').value=cur;render();check()};
+['q','fr','fp','so'].forEach(i=>$(i).oninput=render);
+$('cancel').onclick=()=>{reset();route()};
+$('acancel').onclick=resetAcc;
+$('calnow').onclick=()=>{view=new Date();render()};
+document.querySelectorAll('.calprev').forEach(b=>b.onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()});
+document.querySelectorAll('.calnext').forEach(b=>b.onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()});
+$('csv').onclick=async()=>{
+  const q=v=>{v=String(v??'');if(/^[=+@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const data=[[...KEYS,'fees','r'].join(','),...trades.map(norm).map(t=>[...KEYS.map(k=>q(k==='account'?account(t[k]).name:k==='strat'?plays().find(x=>x.id===t[k])?.name:t[k])),q(t.fees),q(t.status==='Closed'&&+t.risk>0?(t.pnl/t.risk).toFixed(2):'')].join(','))].join('\n');
+  if(!dl)return toast('Export isn’t available in this view.','err');
+  if(flight.has('csv'))return;flight.add('csv');busyBtn($('csv'),1);
+  try{await dl.save({filename:'tradebook.csv',data});toast('CSV exported.')}catch(e){toast('The file wasn’t saved.','err')}
+  flight.delete('csv');busyBtn($('csv'),0);
+};
+const ready=()=>['save','asave','ssave','tfsave','gsave','wsave','ysave','msave'].forEach(i=>$(i).disabled=false);
+function local(){
+  try{trades=JSON.parse(localStorage.getItem('tradebook'))||[];meta=JSON.parse(localStorage.getItem('tradebook-meta'))||[]}catch(e){}
+  say('Your journal is saved on this device only.');ready();render();
+}
+// Skip DOM rewrites when a list's HTML hasn't changed (keeps images, scroll and open panels untouched)
+(()=>{const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+  ['stats','curve','cal','cal2','days','opens','ideas','closed','recent','list','stats2','months','bysym','bysess','byday','byside','bysetup','bytf','bymood','byplan','journal','props','accs','syms','plays','msum','mlist','dayview','wstats','wlist','wsum','report','score','gout'].forEach(id=>{
+    const el=$(id);if(!el)return;
+    Object.defineProperty(el,'innerHTML',{configurable:true,get(){return d.get.call(this)},set(v){v=String(v);if(this._h===v)return;this._h=v;d.set.call(this,v)}})})})();
+$('shotbox').hidden=$('afterbox').hidden=$('exbox').hidden=true;renderNow();reset();resetW();route();
+(async()=>{
+  const c=window.claude;
+  if(!c?.use)return local();
+  c.use('downloads').then(x=>dl=x);
+  c.use('assets').then(x=>{assets=x;$('shotbox').hidden=$('afterbox').hidden=$('exbox').hidden=!x});
+  const [db,user]=await Promise.all([c.use('db'),c.use('user')]);
+  const me=db&&user?await user.id():null;
+  if(!me)return local();
+  col=db.collection('data/users/'+me);mcol=db.collection('data/users/'+me+'/lists/meta');
+  const got={},snap=(k,s)=>{
+    const d=s.docs.map(x=>({...x.data(),id:x.id}));if(k==='t')trades=d;else meta=d;
+    got[k]=1;render();if(got.t&&got.m){ready();say('Your journal is saved to your account.');check()}
+  },bad=()=>say('Couldn’t load your journal. Reopen the page to try again.');
+  col.onSnapshot(s=>snap('t',s),bad);mcol.onSnapshot(s=>snap('m',s),bad);
+})();
+</script>
+
+<script id="ddjs">
+(()=>{
+const chev='<svg class="dd-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const tick='<svg class="dd-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const vD=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value'),iD=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'selectedIndex');
+const opened=new Set();
+const closeAll=except=>opened.forEach(o=>{if(o!==except)o.close()});
+document.addEventListener('pointerdown',e=>opened.forEach(o=>{if(!o.el.contains(e.target))o.close()}),true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+addEventListener('resize',()=>closeAll());
+// Position the menu above or below, and keep it inside the screen
+function place(host,menu,anchor,cap){
+  host.classList.remove('up');menu.style.left=menu.style.right='';menu.style.maxHeight='';
+  const r=anchor.getBoundingClientRect(),below=innerHeight-r.bottom-14,above=r.top-14,h=Math.min(menu.scrollHeight,cap);
+  const up=h>below&&above>below;if(up)host.classList.add('up');
+  menu.style.maxHeight=Math.max(140,Math.min(cap,up?above:below))+'px';
+  if(!menu.classList.contains('sym')){const m=menu.getBoundingClientRect();if(m.right>innerWidth-8){menu.style.left='auto';menu.style.right='0'}}
+}
+function shut(host,timer){host.classList.add('closing');host.classList.remove('open');return setTimeout(()=>host.classList.remove('closing','up'),130)}
+const fieldName=sel=>{let t=sel.getAttribute('aria-label')||'';const l=sel.closest('label');if(!t&&l)t=[...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ').trim();return t.replace(/[:：]\s*$/,'')};
+
+function enhance(sel){
+  if(sel.dataset.dd)return;sel.dataset.dd='1';
+  const name=fieldName(sel);
+  const w=document.createElement('div');w.className='dd'+(sel.matches('.row select')||sel.style.width==='auto'?' auto':'');
+  const btn=document.createElement('button');btn.type='button';btn.className='dd-btn';btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');
+  btn.innerHTML='<span class="dd-val"></span>'+chev;
+  const menu=document.createElement('div');menu.className='dd-menu';menu.setAttribute('role','listbox');
+  sel.parentNode.insertBefore(w,sel);w.append(btn,menu,sel);
+  sel.classList.add('dd-native');sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');
+  let act=-1,timer=0;
+  const idx=()=>iD.get.call(sel);
+  function refresh(){const o=sel.options[idx()];btn.firstChild.textContent=o?o.text:'';btn.classList.toggle('ph',!!o&&o.value==='');btn.disabled=sel.disabled;btn.setAttribute('aria-label',(name?name+': ':'')+(o?o.text:''))}
+  Object.defineProperty(sel,'value',{configurable:true,get(){return vD.get.call(sel)},set(x){vD.set.call(sel,x);refresh()}});
+  Object.defineProperty(sel,'selectedIndex',{configurable:true,get(){return iD.get.call(sel)},set(x){iD.set.call(sel,x);refresh()}});
+  new MutationObserver(refresh).observe(sel,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','selected','label','value']});
+  sel.addEventListener('change',refresh);
+  if(sel.form)sel.form.addEventListener('reset',()=>setTimeout(refresh,0));
+  function build(){
+    menu.textContent='';
+    [...sel.options].forEach((o,i)=>{
+      const d=document.createElement('div'),s=i===idx();
+      d.className='dd-opt'+(o.value===''?' ph':'');d.setAttribute('role','option');d.dataset.i=i;d.setAttribute('aria-selected',String(s));
+      if(o.disabled)d.setAttribute('aria-disabled','true');
+      d.innerHTML='<span></span>'+(s?tick:'');d.firstChild.textContent=o.text;menu.append(d);
+    });
+  }
+  const opts=()=>[...menu.children];
+  function setAct(i,scroll){act=i;opts().forEach((d,n)=>d.classList.toggle('act',n===i));const d=opts()[i];if(d&&scroll)d.scrollIntoView({block:'nearest'})}
+  const step=(from,dir)=>{const o=sel.options;for(let i=from+dir;i>=0&&i<o.length;i+=dir)if(!o[i].disabled)return i;return from};
+  const api={el:w,close};
+  function open(){
+    if(btn.disabled||w.classList.contains('open'))return;
+    closeAll(api);clearTimeout(timer);w.classList.remove('closing');build();
+    w.classList.add('open');btn.setAttribute('aria-expanded','true');opened.add(api);
+    place(w,menu,btn,280);
+    const s=menu.querySelector('[aria-selected=true]');if(s)menu.scrollTop=s.offsetTop-menu.clientHeight/2+s.offsetHeight/2;
+    setAct(idx());
+  }
+  function close(){
+    if(!w.classList.contains('open'))return;
+    btn.setAttribute('aria-expanded','false');opened.delete(api);timer=shut(w);
+  }
+  function choose(i){
+    const o=sel.options[i];if(!o||o.disabled)return;
+    const changed=idx()!==i;sel.selectedIndex=i;
+    if(changed){sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}
+    close();btn.focus({preventScroll:true});
+  }
+  btn.addEventListener('click',()=>w.classList.contains('open')?close():open());
+  btn.addEventListener('keydown',e=>{
+    const k=e.key,isOpen=w.classList.contains('open');
+    if(!isOpen){if(k==='ArrowDown'||k==='ArrowUp'||k==='Enter'||k===' '){e.preventDefault();open()}return}
+    if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();setAct(step(act<0?idx():act,k==='ArrowDown'?1:-1),true)}
+    else if(k==='Home'||k==='End'){e.preventDefault();setAct(k==='Home'?step(-1,1):step(sel.options.length,-1),true)}
+    else if(k==='Enter'||k===' '){e.preventDefault();choose(act<0?idx():act)}
+    else if(k==='Tab'){close()}
+    else if(k.length===1){const c=k.toLowerCase(),o=[...sel.options];const n=o.findIndex((x,i)=>i>act&&!x.disabled&&x.text.trim().toLowerCase().startsWith(c));const m=n>=0?n:o.findIndex(x=>!x.disabled&&x.text.trim().toLowerCase().startsWith(c));if(m>=0)setAct(m,true)}
+  });
+  menu.addEventListener('mousedown',e=>e.preventDefault());
+  menu.addEventListener('mouseover',e=>{const d=e.target.closest('.dd-opt');if(d)setAct(+d.dataset.i)});
+  menu.addEventListener('click',e=>{e.preventDefault();const d=e.target.closest('.dd-opt');if(d)choose(+d.dataset.i)});
+  refresh();
+}
+
+// Symbol field: same look for the suggestion list (typing still works freely)
+function symbolBox(){
+  const inp=document.querySelector('#f input[name=pair]');if(!inp)return;
+  const host=inp.closest('label');host.classList.add('dd-host');
+  const menu=document.createElement('div');menu.className='dd-menu sym';menu.setAttribute('role','listbox');host.append(menu);
+  inp.removeAttribute('list');inp.setAttribute('role','combobox');inp.setAttribute('aria-autocomplete','list');inp.setAttribute('aria-expanded','false');
+  const all=()=>[...document.querySelectorAll('#pairs option')].map(o=>o.value);
+  let items=[],act=-1,timer=0;
+  const api={el:host,close};
+  const items_=()=>[...menu.children];
+  function setAct(i,scroll){act=i;items_().forEach((d,n)=>d.classList.toggle('act',n===i));const d=items_()[i];if(d&&scroll)d.scrollIntoView({block:'nearest'})}
+  function render(showAll){
+    const v=inp.value.trim().toLowerCase(),q=showAll?'':v;
+    items=all().filter(s=>!q||s.toLowerCase().includes(q));
+    menu.textContent='';
+    items.forEach((s,i)=>{const d=document.createElement('div'),sel=s.toLowerCase()===v;d.className='dd-opt';d.setAttribute('role','option');d.dataset.i=i;d.setAttribute('aria-selected',String(sel));d.innerHTML='<span></span>'+(sel?tick:'');d.firstChild.textContent=s;menu.append(d)});
+    return items.length;
+  }
+  function open(showAll){
+    const v=inp.value.trim().toLowerCase();
+    if(!render(showAll||all().some(s=>s.toLowerCase()===v))){close();return}
+    clearTimeout(timer);host.classList.remove('closing');
+    const was=host.classList.contains('open');host.classList.add('open');inp.setAttribute('aria-expanded','true');opened.add(api);
+    closeAll(api);place(host,menu,host,240);
+    const s=menu.querySelector('[aria-selected=true]');if(s)menu.scrollTop=s.offsetTop-menu.clientHeight/2+s.offsetHeight/2;
+    setAct(s?+s.dataset.i:-1);
+    if(was)host.classList.remove('closing');
+  }
+  function close(){if(!host.classList.contains('open'))return;inp.setAttribute('aria-expanded','false');opened.delete(api);timer=shut(host)}
+  function choose(i){
+    const s=items[i];if(s==null)return;
+    inp.value=s;inp.dispatchEvent(new Event('input',{bubbles:true}));close();
+    if(matchMedia('(pointer:coarse)').matches)inp.blur();
+  }
+  inp.showPicker=()=>open(true);
+  inp.addEventListener('focus',()=>open());
+  inp.addEventListener('click',()=>{if(!host.classList.contains('open'))open()});
+  inp.addEventListener('input',()=>open(false));
+  inp.addEventListener('blur',()=>setTimeout(close,120));
+  inp.addEventListener('keydown',e=>{
+    const k=e.key,isOpen=host.classList.contains('open');
+    if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();if(!isOpen){open(true);return}setAct(Math.max(0,Math.min(items.length-1,act+(k==='ArrowDown'?1:-1))),true)}
+    else if(k==='Enter'&&isOpen&&act>=0){e.preventDefault();choose(act)}
+    else if(k==='Escape'||k==='Tab')close();
+  });
+  menu.addEventListener('mousedown',e=>e.preventDefault());
+  menu.addEventListener('mouseover',e=>{const d=e.target.closest('.dd-opt');if(d)setAct(+d.dataset.i)});
+  menu.addEventListener('click',e=>{e.preventDefault();const d=e.target.closest('.dd-opt');if(d)choose(+d.dataset.i)});
+}
+
+// Show which risk % quick pick matches the current risk (visual only)
+window.ddMarkRisk=()=>{
+  const el=document.getElementById('riskpct');if(!el)return;
+  const v=parseFloat(String(el.value).replace(',','.'));
+  document.querySelectorAll('#riskchips button').forEach(b=>b.setAttribute('aria-pressed',String(v>0&&Math.abs(+b.dataset.p-v)<0.005)));
+};
+
+document.querySelectorAll('select').forEach(enhance);
+symbolBox();
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches('select'))enhance(n);n.querySelectorAll('select').forEach(enhance)}}))).observe(document.body,{childList:true,subtree:true});
+window.ddMarkRisk();
+})();
+</script>
+</html>
