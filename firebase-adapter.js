@@ -77,10 +77,10 @@
     });
 
     const gate = document.createElement('div');
+    gate.id = 'gate';
     gate.style.cssText = 'position:fixed;inset:0;z-index:999;background:#0b0d17;color:#eef0fa;display:flex;align-items:center;justify-content:center;padding:24px';
     gate.innerHTML = `<form style="width:100%;max-width:320px;display:grid;gap:12px">
-      <img src="icon-192.png" alt="" width="72" height="72" style="margin:auto;border-radius:16px">
-      <h1 style="text-align:center;margin:0">Tradebook</h1>
+      <img src="logo.png" alt="TradBook" style="width:100%;height:auto;margin-bottom:12px">
       <input name="u" placeholder="Username" autocomplete="username" autocapitalize="none" required>
       <input name="p" type="password" placeholder="Password" autocomplete="current-password" required>
       <button class="main">Log in</button>
@@ -100,18 +100,43 @@
       try { await auth.signInWithEmailAndPassword(name.includes('@') ? name : name + DOMAIN, form.p.value); }
       catch (e) { msg.textContent = e.code === 'auth/network-request-failed' ? 'No internet connection.' : 'Wrong username or password.'; }
     };
-    auth.onAuthStateChanged(user => {
-      if (!user) { gate.style.display = 'flex'; return; }
+    // No saved sessions: every launch or reload starts at the login page.
+    const button = form.querySelector('button');
+    button.disabled = true;
+    auth.setPersistence(firebase.auth.Auth.Persistence.NONE)
+      .then(() => auth.signOut())          // also clears a session saved by the old version
+      .then(() => { button.disabled = false; auth.onAuthStateChanged(onUser); })
+      .catch(() => { msg.textContent = 'Couldn’t start login. Reload and try again.'; });
+
+    // Lock again if the app was left in the background for 15 minutes
+    const LOCK_AFTER = 15 * 60 * 1000;
+    let hiddenAt = 0;
+    const lock = () => {
+      document.documentElement.classList.remove('authed');
+      gate.style.display = 'flex';
+      auth.signOut().finally(() => location.replace(location.pathname));
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (uid && hiddenAt && Date.now() - hiddenAt > LOCK_AFTER) lock();
+    });
+
+    function onUser(user) {
+      if (!user) { if (uid) location.replace(location.pathname); return; }
       uid = user.uid;
       shots = fs.collection('data/users/' + uid + '/files/shots');
+      form.reset();
+      history.replaceState(null, '', '#dashboard');
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      document.documentElement.classList.add('authed');
       gate.style.display = 'none'; ready();
       if (!document.getElementById('logout')) {
         const b = document.createElement('button');
         b.id = 'logout'; b.type = 'button'; b.textContent = 'Log out';
         b.style.cssText = 'display:block;width:100%;margin-top:12px';
-        b.onclick = () => auth.signOut().then(() => location.reload());
+        b.onclick = lock;
         document.getElementById('nav').append(b);
       }
-    });
+    }
   });
 })();
