@@ -94,22 +94,11 @@
     const auth = firebase.auth();
     fs = firebase.firestore();
     fs.settings({ ignoreUndefinedProperties: true, merge: true });
-    const sheet = document.createElement('style');
-    sheet.textContent = '@keyframes tbspin{to{transform:rotate(360deg)}}#gate .tbspin{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:tbspin .7s linear infinite}#gate button:disabled{opacity:.8;cursor:wait}';
-    document.head.append(sheet);
-    const setBusy = on => {
-      button.disabled = on;
-      button.setAttribute('aria-busy', on);
-      button.innerHTML = on ? '<span class="tbspin" aria-hidden="true"></span>Logging in...' : 'Log in';
-    };
     form.onsubmit = async ev => {
-      ev.preventDefault();
-      if (button.disabled) return;          // ignore extra clicks while logging in
-      msg.textContent = '';
-      setBusy(true);
+      ev.preventDefault(); msg.textContent = '';
       const name = form.u.value.trim().toLowerCase();
       try { await auth.signInWithEmailAndPassword(name.includes('@') ? name : name + DOMAIN, form.p.value); }
-      catch (e) { setBusy(false); msg.textContent = e.code === 'auth/network-request-failed' ? 'No internet connection.' : 'Wrong username or password.'; }
+      catch (e) { msg.textContent = e.code === 'auth/network-request-failed' ? 'No internet connection.' : 'Wrong username or password.'; }
     };
     // No saved sessions: every launch or reload starts at the login page.
     const button = form.querySelector('button');
@@ -136,7 +125,7 @@
       if (!user) { if (uid) location.replace(location.pathname); return; }
       uid = user.uid;
       shots = fs.collection('data/users/' + uid + '/files/shots');
-      form.reset(); setBusy(false);
+      form.reset();
       history.replaceState(null, '', '#dashboard');
       window.dispatchEvent(new HashChangeEvent('hashchange'));
       document.documentElement.classList.add('authed');
