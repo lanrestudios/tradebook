@@ -340,8 +340,6 @@ input[type=file]{border:0;border-radius:10px;background:var(--field);padding:8px
 
 <section><h2>Symbols</h2><div id="syms" class="shots"></div>
 <form id="sf" class="row"><input name="sym" required aria-label="New symbol" placeholder="e.g. US30" style="flex:1;width:auto"><button id="ssave" disabled>Add symbol</button></form></section>
-<section><h2>Trade Sources</h2><p>Where your trade ideas come from. “Personal Analysis” is always available. Renaming or deleting a name here doesn’t change trades you already saved.</p><div id="srcs"></div>
-<form id="srcf" class="row"><input name="name" required maxlength="40" autocomplete="off" aria-label="Mentor or partner name" placeholder="e.g. Mentor - John" style="flex:1;width:auto"><button type="button" id="srcx" hidden>Cancel</button><button id="srcsave" disabled>Add source</button></form></section>
 <section><h2>Timeframes</h2><div id="tfs" class="shots"></div>
 <form id="tff" class="row"><input name="tf" required maxlength="8" autocomplete="off" aria-label="New timeframe" placeholder="e.g. H2" style="flex:1;width:auto"><button id="tfsave" disabled>Add timeframe</button></form></section>
 </div>
@@ -351,7 +349,6 @@ input[type=file]{border:0;border-radius:10px;background:var(--field);padding:8px
 <label>Order Type<select name="otype"><option>Market Order</option><option>Buy Limit</option><option>Sell Limit</option></select></label>
 <label>Timeframe<select name="tf"><option value="">Not set</option></select></label>
 <label>Trading Session<select name="session"><option value="">Not specified</option><option>Asian Session</option><option>London Session</option><option>New York Session</option></select></label>
-<label>Trade Source<select name="source"><option>Personal Analysis</option></select></label>
 <div class="row" id="tfadd" hidden style="justify-content:flex-start;margin:-6px 0 14px"><input id="tfnew" placeholder="New timeframe, e.g. H2" maxlength="8" autocomplete="off" aria-label="New timeframe" style="flex:1;width:auto"><button type="button" class="main" id="tfgo">Add</button><button type="button" id="tfx">Cancel</button></div>
 <label>Strategy<select name="strat"><option value="">None</option></select></label><p id="rules"></p>
 <label>Trade Setup<input name="setup"></label>
@@ -390,7 +387,7 @@ input[type=file]{border:0;border-radius:10px;background:var(--field);padding:8px
 <script>
 const $=id=>document.getElementById(id),f=$('f'),af=$('af'),F=k=>f.elements[k];
 const KEYS=[
-'account','status','date','time','pair','dir','lots','entry','sl','tp','exit','risk','pnl','setup','mood','plan','notes','feel','review','tf','how','closedAt','strat','session','otype','source'];
+'account','status','date','time','pair','dir','lots','entry','sl','tp','exit','risk','pnl','setup','mood','plan','notes','feel','review','tf','how','closedAt','strat','session','otype'];
 const DEF=['XAU/USD','XAG/USD','EUR/USD','GBP/USD','GBP/JPY','USD/JPY','GER40','US30','NAS100','SPX500','JP225','BTC/USD','ETH/USD'];
 let trades=[],meta=[],col=null,mcol=null,dl=null,assets=null,editing=null,editAcc=null,shots=[],removed=[],view=new Date(),armed=null,cur='main',stamped=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -488,16 +485,14 @@ function renderNow(){
   const open=new Set([...document.querySelectorAll('.page details[open]')].map(d=>d.dataset.id));
   const line=(k,v)=>v?`<p><b>${k}:</b> ${esc(v)}</p>`:'';
   const pics=(k,a)=>a?.length?`<p><b>${k}:</b></p><div class="shots">${a.map(i=>`<a href="/_blob/${esc(i)}" target="_blank"><img src="/_blob/${esc(i)}" alt="${k}" loading="lazy" decoding="async"></a>`).join('')}</div>`:'';
-  const entry=t=>line('Order type',t.otype)+line('Opened',stamp(t))+line('Triggered',t.triggeredAt?t.triggeredAt.replace('T',' ').slice(0,16):'')+line('Trade source',t.source||'Not specified')+line('Entry',t.entry)+line('Stop loss',t.sl)+line('Take profit',t.tp)+line('Lot size',t.lots)
+  const entry=t=>line('Order type',t.otype)+line('Opened',stamp(t))+line('Triggered',t.triggeredAt?t.triggeredAt.replace('T',' ').slice(0,16):'')+line('Entry',t.entry)+line('Stop loss',t.sl)+line('Take profit',t.tp)+line('Lot size',t.lots)
     +line('Risk',+t.risk?money(+t.risk)+' ('+pct(+t.risk,before[t.id])+')':'')+line('Strategy',t.setup)+line('Timeframe',t.tf)+line('Session',session(t))
     +line('Idea',t.notes)+line('Feeling',[t.mood,t.feel].filter(Boolean).join('. '))+line('Followed plan',t.plan||'Not recorded')+pics('Before screenshot',t.shots);
   const buttons=t=>`${t.status==='Closed'?`<button data-r="${esc(t.id)}">${armed==='r'+t.id?'Tap again: clears exit and P&L':'Move back to open'}</button> `:''}<button data-m="${esc(t.id)}">Log mistake</button> <button data-e="${esc(t.id)}">Edit</button> <button data-d="${esc(t.id)}">${armed===t.id?'Tap again to delete':'Delete'}</button>`;
   const box=(t,head,body)=>`<details class="t" data-id="${esc(t.id)}" ${open.has(t.id)?'open':''} style="border-radius:0;border-width:1px 0 0;margin:8px 0 0;padding:8px 0"><summary>${head}</summary><div class="body">${body}</div></details>`;
   const live=all.filter(t=>t.status==='Open');
-  if(on('pending'))$('pends').innerHTML=all.filter(t=>t.status==='Pending').map(t=>box(t,`${esc(t.pair)} ${esc(t.otype||t.dir)} at ${esc(t.entry)}, ${esc(t.source||'Not specified')}`,entry(t)+`<p><button data-e="${esc(t.id)}">Edit</button> <button data-d="${esc(t.id)}">${armed===t.id?'Tap again to cancel order':'Cancel order'}</button></p>`)+`<button class="main" data-tg="${esc(t.id)}">Trigger order</button>`).join('')||'<p>No pending orders.</p>';
-  if(on('form','preferences'))fillSources();
-  if(on('preferences'))$('srcs').innerHTML=sources().map(x=>`<div class="t row"><span>${esc(x.name)}</span><span><button data-se="${esc(x.id)}">Edit</button> <button data-sd="${esc(x.id)}">${armed==='s'+x.id?'Tap again to delete':'Delete'}</button></span></div>`).join('')||'<p>No mentors or partners added yet.</p>';
-  if(on('open'))$('opens').innerHTML=live.map(t=>box(t,`${esc(t.pair)} ${esc(t.dir)}, entry ${esc(t.entry)}, opened ${esc(stamp(t))}, ${esc(t.source||'Not specified')}`,entry(t)+`<p>${buttons(t)}</p>`)+`<button class="main" data-c="${esc(t.id)}">Close trade</button>`).join('')||'<p>No open trades.</p>';
+  if(on('pending'))$('pends').innerHTML=all.filter(t=>t.status==='Pending').map(t=>box(t,`${esc(t.pair)} ${esc(t.otype||t.dir)} at ${esc(t.entry)}`,entry(t)+`<p><button data-e="${esc(t.id)}">Edit</button></p>`)+`<div class="row" style="justify-content:flex-start;gap:8px"><button class="main" data-tg="${esc(t.id)}">Trigger order</button><button data-d="${esc(t.id)}">${armed===t.id?'Tap again to cancel':'Cancel order'}</button></div>`).join('')||'<p>No pending orders.</p>';
+  if(on('open'))$('opens').innerHTML=live.map(t=>box(t,`${esc(t.pair)} ${esc(t.dir)}, entry ${esc(t.entry)}, opened ${esc(stamp(t))}`,entry(t)+`<p>${buttons(t)}</p>`)+`<button class="main" data-c="${esc(t.id)}">Close trade</button>`).join('')||'<p>No open trades.</p>';
   const full=t=>{const done=t.status==='Closed';return box(t,`${esc(day(t))} ${esc(t.pair)} ${esc(t.dir)} <span class="${done?cls(+t.pnl):''}">${done?money(+t.pnl)+' '+result(t):t.status}</span>`,
     '<h3>Entry</h3>'+entry(t)+(done?'<h3>Exit</h3>'+line('Outcome',t.how||result(t))+line('Closed',t.closedAt?.replace('T',' '))+line('Exit price',t.exit)
     +line('Fees',+t.fees?money(+t.fees):'')+line('Final recorded P&L',money(+t.pnl)+' ('+pct(+t.pnl,before[t.id])+')')+line('R-multiple',+t.risk>0?(t.pnl/t.risk).toFixed(2)+'R':'Add the risk amount to get this')
@@ -548,7 +543,7 @@ function renderNow(){
   if(on('closed'))$('closed').innerHTML=newest.map(full).join('')||none('No closed trades yet. Close an open trade to see it here.');
   if(on('dashboard'))$('recent').innerHTML=newest.slice(0,5).map(t=>`<div class="t row"><span>${esc(day(t))} ${esc(t.pair)}</span><span class="${cls(+t.pnl)}">${money(+t.pnl)}</span></div>`).join('')||none('Nothing closed yet.');
   const table=(head,body)=>`<div class="scroll"><table class="stack"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${body.map(x=>`<tr>${x.map((v,i)=>`<td data-l="${head[i]}">${v}</td>`).join('')}</tr>`).join('')}</table></div>`;
-  if(on('history'))$('list').innerHTML=rows.length?table(['Closed','Symbol','Side','Session','Source','P&amp;L','R','Balance after'],rows.map(t=>[esc(t.closedAt?t.closedAt.replace('T',' '):t.date),esc(t.pair),esc(t.dir),esc(session(t)),esc(t.source||'Not specified'),`<span class="${cls(+t.pnl)}">${money(+t.pnl)}</span>`,+t.risk>0?(t.pnl/t.risk).toFixed(2):'–',money(before[t.id]+ +t.pnl)])):none('No closed trades match.');
+  if(on('history'))$('list').innerHTML=rows.length?table(['Closed','Symbol','Side','Session','P&amp;L','R','Balance after'],rows.map(t=>[esc(t.closedAt?t.closedAt.replace('T',' '):t.date),esc(t.pair),esc(t.dir),esc(session(t)),`<span class="${cls(+t.pnl)}">${money(+t.pnl)}</span>`,+t.risk>0?(t.pnl/t.risk).toFixed(2):'–',money(before[t.id]+ +t.pnl)])):none('No closed trades match.');
   const group=(id,key)=>{const g={};c.forEach(t=>(g[key(t)||'Not set']??=[]).push(t));
     $(id).innerHTML=c.length?table(['Name','Trades','Win rate','Net'],Object.entries(g).map(([k,v])=>{const n=sum(v.map(t=>+t.pnl));return[esc(k),v.length,Math.round(v.filter(t=>result(t)==='Win').length/v.length*100)+'%',`<span class="${cls(n)}">${money(n)}</span>`]})):none('Close a trade to see this.')};
   if(on('analytics'))group('bytf',t=>t.tf);if(on('psychology')){group('bymood',t=>t.mood);group('byplan',t=>t.plan==='Yes'?'Followed plan':t.plan==='No'?'Broke plan':'Not recorded')}
@@ -640,7 +635,7 @@ function route(){const h=location.hash.slice(1);shut();
 function open_(id){if(location.hash==='#'+id)go(id);else location.hash=id}
 const result_=()=>$('resbox').hidden=F('status').value!=='Closed';
 function lock(){}
-function reset(){f.reset();F('status').value='Open';F('otype').value='Market Order';fillSources('Personal Analysis');rrSel=0;$('rules').textContent='';lock();F('date').value=today();F('time').value=new Date().toTimeString().slice(0,5);F('account').value=cur;editing=null;stamped=false;shots=[];removed=[];$('more').open=false;pending=[];$('tfadd').hidden=true;$('tfnew').value='';$('err').textContent='';drawShots();check();result_()}
+function reset(){f.reset();F('status').value='Open';F('otype').value='Market Order';rrSel=0;$('rules').textContent='';lock();F('date').value=today();F('time').value=new Date().toTimeString().slice(0,5);F('account').value=cur;editing=null;stamped=false;shots=[];removed=[];$('more').open=false;pending=[];$('tfadd').hidden=true;$('tfnew').value='';$('err').textContent='';drawShots();check();result_()}
 function resetAcc(){af.reset();editAcc=null;$('at').textContent='Add an account'}
 function keep(){try{localStorage.setItem('tradebook',JSON.stringify(trades));localStorage.setItem('tradebook-meta',JSON.stringify(meta))}catch(e){say('This browser can’t save. Export a CSV before closing.')}}
 async function put(isMeta,id,data){
@@ -743,13 +738,6 @@ f.oninput=ev=>{const n=ev.target.name;if(n==='date'||n==='time')stamped=true;
   if(ev.target.id==='riskpct')fromPct(num(ev.target.value));else if(n==='risk'||n==='account')syncPct();
   check();result_()};
 $('rrchips').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const v=+b.dataset.rr;rrSel=rrSel===v?0:v;$('rrcustom').value='';check()};
-const sources=()=>meta.filter(m=>m.type==='src').sort((a,b)=>a.name.localeCompare(b.name));
-function fillSources(cur){
-  const v=cur??F('source').value,l=['Personal Analysis',...sources().map(x=>x.name)],p=l.map(x=>[x,x]);
-  if(v&&!l.includes(v))p.push([v,v]);             // keep a name that was deleted from the list
-  if(v===''&&editing)p.push(['','Not specified']);  // older trades saved without a source
-  options(F('source'),p,v);
-}
 const newStatus=()=>{const st=F('status').value,ot=F('otype').value;return st==='Closed'||(editing&&st==='Open')?st:ot==='Market Order'?'Open':'Pending'};
 f.addEventListener('change',ev=>{const n=ev.target.name;
   if(n==='otype'){if(ev.target.value==='Buy Limit')F('dir').value='Buy';if(ev.target.value==='Sell Limit')F('dir').value='Sell'}
@@ -870,7 +858,7 @@ $('dayview').onclick=$('pends').onclick=$('opens').onclick=$('ideas').onclick=$(
     flight.delete('r'+r);if(b?.isConnected)busyBtn(b,0);
   }
   if(c)startClose(c);
-  if(e){const t=norm(trades.find(x=>x.id===e));reset();editing=e;stamped=true;drawTf(t.tf);fillSources(t.source??'');KEYS.forEach(k=>{F(k).value=t[k]??''});if(!F('otype').value)F('otype').value='Market Order';syncPct();rrSel=+t.rrPlan>0?+t.rrPlan:0;$('rrcustom').value=rrSel&&![2,3,4,5].includes(rrSel)?'1:'+rrSel:'';shots=[...(t.shots||[])];drawShots();lock(t.status);check();result_();$('more').open=true;go('form')}
+  if(e){const t=norm(trades.find(x=>x.id===e));reset();editing=e;stamped=true;drawTf(t.tf);KEYS.forEach(k=>{F(k).value=t[k]??''});if(!F('otype').value)F('otype').value='Market Order';syncPct();rrSel=+t.rrPlan>0?+t.rrPlan:0;$('rrcustom').value=rrSel&&![2,3,4,5].includes(rrSel)?'1:'+rrSel:'';shots=[...(t.shots||[])];drawShots();lock(t.status);check();result_();$('more').open=true;go('form')}
   if(d){
     if(flight.has('d'+d))return;
     if(armed!==d){armed=d;render();return}
@@ -907,20 +895,6 @@ $('tfx').onclick=()=>{$('tfadd').hidden=true;$('tfnew').value=''};
 $('tff').onsubmit=async ev=>{ev.preventDefault();busyBtn($('tfsave'),1);const v=await addTf($('tff').elements.tf.value);busyBtn($('tfsave'),0);if(v)$('tff').reset()};
 $('tfs').onclick=async ev=>{const x=ev.target.dataset.tf;if(!x||flight.has('tf'))return;flight.add('tf');
   try{await put(true,'timeframes',{type:'tf',list:timeframes().filter(y=>y!==x)});toast('Timeframe '+x+' removed.')}catch(e){fail()}flight.delete('tf')};
-const srcf=$('srcf');let editSrc=null;
-const srcReset=()=>{srcf.reset();editSrc=null;$('srcx').hidden=true;$('srcsave').textContent='Add source'};
-srcf.onsubmit=async ev=>{ev.preventDefault();if(flight.has('src'))return;
-  const name=srcf.elements.name.value.trim().replace(/\s+/g,' ');
-  if(!name)return;
-  if(name.toLowerCase()==='personal analysis'||sources().some(x=>x.id!==editSrc&&x.name.toLowerCase()===name.toLowerCase())){toast('That name is already in your list.','err');return}
-  flight.add('src');busyBtn($('srcsave'),1);
-  try{await put(true,editSrc||uid(),{type:'src',name});toast(editSrc?'Source renamed. Saved trades keep their old name.':'Source added.');srcReset()}catch(e){fail()}
-  flight.delete('src');busyBtn($('srcsave'),0)};
-$('srcx').onclick=srcReset;
-$('srcs').onclick=async ev=>{const {se,sd}=ev.target.dataset;
-  if(se){const x=sources().find(y=>y.id===se);editSrc=se;srcf.elements.name.value=x.name;$('srcx').hidden=false;$('srcsave').textContent='Save name';srcf.elements.name.focus()}
-  if(sd){if(armed!=='s'+sd){armed='s'+sd;render();return}armed=null;if(flight.has('src'))return;flight.add('src');
-    try{await drop(true,sd);if(editSrc===sd)srcReset();toast('Source deleted. Saved trades keep their name.')}catch(e){fail()}flight.delete('src')}};
 const yf=$('yf'),Y=k=>yf.elements[k];let editPlay=null;
 const resetPlay=()=>{yf.reset();editPlay=null;$('pt').textContent='Add a strategy';$('yerr').textContent=''};
 yf.onsubmit=async ev=>{ev.preventDefault();if(flight.has('ysave'))return;flight.add('ysave');busyBtn($('ysave'),1);const wasP=editPlay;
@@ -995,7 +969,7 @@ $('csv').onclick=async()=>{
   try{await dl.save({filename:'tradebook.csv',data});toast('CSV exported.')}catch(e){toast('The file wasn’t saved.','err')}
   flight.delete('csv');busyBtn($('csv'),0);
 };
-const ready=()=>['save','asave','ssave','tfsave','srcsave','gsave','wsave','ysave','msave'].forEach(i=>$(i).disabled=false);
+const ready=()=>['save','asave','ssave','tfsave','gsave','wsave','ysave','msave'].forEach(i=>$(i).disabled=false);
 function local(){
   try{trades=JSON.parse(localStorage.getItem('tradebook'))||[];meta=JSON.parse(localStorage.getItem('tradebook-meta'))||[]}catch(e){}
   say('Your journal is saved on this device only.');ready();render();
