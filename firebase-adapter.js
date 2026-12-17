@@ -94,11 +94,42 @@
     const auth = firebase.auth();
     fs = firebase.firestore();
     fs.settings({ ignoreUndefinedProperties: true, merge: true });
+    const sheet = document.createElement('style');
+    sheet.textContent = [
+      '@keyframes tbspin{to{transform:rotate(360deg)}}',
+      '@keyframes tbshine{to{transform:translateX(100%)}}',
+      '@keyframes tbfade{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}',
+      '#gate button.main{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;transition:opacity .2s,transform .15s,filter .2s}',
+      '#gate button.main:active:not(:disabled){transform:scale(.98)}',
+      '#gate .tbspin{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-right-color:rgba(255,255,255,.85);animation:tbspin .75s cubic-bezier(.45,.1,.55,.9) infinite;box-shadow:0 0 10px rgba(255,255,255,.18)}',
+      '#gate .tblabel{animation:tbfade .2s ease both}',
+      '#gate button.main[aria-busy=true]{cursor:progress}',
+      '#gate button.main[aria-busy=true]::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);animation:tbshine 1.2s ease-in-out infinite}',
+      '#gate button.main,#gate button.main:disabled{color:#fff}',
+      '#gate button.main[aria-busy=true]{opacity:1}',
+      '#gate button:disabled{cursor:wait}',
+      '@media (prefers-reduced-motion:reduce){#gate .tbspin{animation-duration:1.8s}#gate button.main[aria-busy=true]::after{animation:none}}'
+    ].join('');
+    document.head.append(sheet);
+    const setBusy = on => {
+      button.disabled = on;
+      button.setAttribute('aria-busy', on);
+      button.innerHTML = on ? '<span class="tbspin" aria-hidden="true"></span><span class="tblabel">Logging in...</span>' : 'Log in';
+    };
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    let busyAt = 0;                          // when the button went into its loading state
     form.onsubmit = async ev => {
-      ev.preventDefault(); msg.textContent = '';
+      ev.preventDefault();
+      if (button.disabled) return;          // ignore extra clicks while logging in
+      msg.textContent = '';
+      setBusy(true); busyAt = Date.now();
       const name = form.u.value.trim().toLowerCase();
       try { await auth.signInWithEmailAndPassword(name.includes('@') ? name : name + DOMAIN, form.p.value); }
-      catch (e) { msg.textContent = e.code === 'auth/network-request-failed' ? 'No internet connection.' : 'Wrong username or password.'; }
+      catch (e) {
+        await sleep(450 - (Date.now() - busyAt));   // keep the loading state visible long enough to notice
+        busyAt = 0; setBusy(false);
+        msg.textContent = e.code === 'auth/network-request-failed' ? 'No internet connection.' : e.code === 'auth/too-many-requests' ? 'Too many attempts. Wait a few minutes and try again.' : 'Wrong username or password.';
+      }
     };
     // No saved sessions: every launch or reload starts at the login page.
     const button = form.querySelector('button');
@@ -121,11 +152,12 @@
       else if (uid && hiddenAt && Date.now() - hiddenAt > LOCK_AFTER) lock();
     });
 
-    function onUser(user) {
+    async function onUser(user) {
       if (!user) { if (uid) location.replace(location.pathname); return; }
+      if (busyAt) { await sleep(700 - (Date.now() - busyAt)); busyAt = 0; }   // show the loading state briefly even on a fast login
       uid = user.uid;
       shots = fs.collection('data/users/' + uid + '/files/shots');
-      form.reset();
+      form.reset(); setBusy(false);
       history.replaceState(null, '', '#dashboard');
       window.dispatchEvent(new HashChangeEvent('hashchange'));
       document.documentElement.classList.add('authed');
