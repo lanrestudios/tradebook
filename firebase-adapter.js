@@ -80,11 +80,11 @@
     gate.id = 'gate';
     gate.style.cssText = 'position:fixed;inset:0;z-index:999;background:#fff;color:#1f2233;display:flex;align-items:center;justify-content:center;overflow:auto';
     gate.innerHTML = `<form style="max-width:400px;margin:auto;padding:24px;display:grid;gap:12px">
-      <img src="logo.png" alt="TradBook" style="width:180px;height:auto;margin-bottom:20px"><h1 style="margin:0;font-size:26px">Log in</h1>
+      <img src="logo.png" alt="TradBook" style="width:180px;height:auto"><p style="margin:0 0 10px;font-size:15px;font-weight:600;color:var(--mute)">Trade. Review. Improve.</p><h1 style="margin:0;font-size:26px">Log in</h1>
       <input name="u" placeholder="Username" aria-label="Username" autocomplete="username" autocapitalize="none" required>
       <div class="pw"><input name="p" type="password" placeholder="Password" autocomplete="current-password" required><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" style="width:18px;height:18px;flex:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <button class="main">Log in</button>
-      <p role="alert" style="text-align:center;margin:0;color:#d23f4a"></p></form><aside><h2>Your trading journal</h2><p>Log trades, review your performance and keep your plan in one place.</p></aside>`;
+      <p role="alert" style="text-align:center;margin:0;color:#d23f4a"></p></form>`;
     document.body.append(gate);
     const form = gate.firstElementChild, msg = form.querySelector('p');
     const cfg = window.FIREBASE_CONFIG || {};
