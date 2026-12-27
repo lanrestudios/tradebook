@@ -441,6 +441,7 @@ body.mini nav#nav a:hover::after{color:var(--card)!important}
 #limit{background:var(--downbg);color:var(--down);border:1px solid var(--down);border-radius:10px;padding:10px 14px;font-weight:600}#gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}#gal figure{margin:0}#gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid var(--line)}#gal figcaption{font-size:13px}#gal p{grid-column:1/-1}#wkf button{margin-top:10px}
 #pill a,#pill button,#moremenu a,#moremenu button{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #pill a:focus:not(:focus-visible),#pill button:focus:not(:focus-visible),#pill a:active,#pill button:active:not(:disabled){outline:0;background:transparent}
+#stats #tc{border:1px solid var(--line);font:inherit;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;cursor:pointer}#tc small{color:var(--acc);font-size:12px}#stats #tc .all1,#stats.all #tc .wk1{display:none}#stats.all #tc .all1{display:block}
 #mode#mode{display:block!important;visibility:visible!important;position:absolute;top:8px;right:14px;z-index:1000;min-height:34px;padding:4px 12px;font-size:13px;border-radius:999px}
 </style>
 <button type="button" id="mode"></button>
@@ -459,7 +460,7 @@ b.onclick=()=>{const n=r.dataset.mode==='dark'?'light':'dark';set(n);try{localSt
 <p id="limit" role="alert" hidden></p>
 <div class="page" id="p-weekly" hidden><h2 class="title">Weekly Review</h2><section><div class="row"><button type="button" id="wkprev">Previous week</button><b id="wklabel"></b><button type="button" id="wknext">Next week</button></div><div id="wkout"></div></section><section><h2>Focus for next week</h2><form id="wkf"><textarea name="focus" rows="3" aria-label="Focus for next week"></textarea><button class="main">Save focus</button></form></section></div>
 <div class="page" id="p-gallery" hidden><h2 class="title">Screenshot Gallery</h2><section><div class="grid"><label>Strategy<select id="gstrat"></select></label><label>Result<select id="gres"><option value="">All results</option><option>Win</option><option>Loss</option><option>Break-even</option><option value="Open">Still open</option></select></label></div><div id="gal"></div></section></div>
-<div class="page" id="p-dashboard" hidden><h2 class="title">Dashboard</h2><div class="qa"><a href="#open">Open trades</a><a href="#pending">Pending orders</a><a href="#history">Trade history</a><a href="#reports">Reports</a></div><section><div class="grid" id="stats"></div></section><a id="wsum" href="#withdrawals"></a><div class="split"><section><h2>Trading equity curve</h2><div id="curve"></div><p id="tip" aria-live="polite"></p></section><section><div class="row" style="margin:0 0 8px"><button class="calprev" aria-label="Previous month">‹</button><h2 id="mon" style="margin:0"></h2><button class="calnext" aria-label="Next month">›</button></div><div class="cal" id="cal"></div></section></div><section><h2>Latest closed trades</h2><div id="recent"></div></section></div>
+<div class="page" id="p-dashboard" hidden><h2 class="title">Dashboard</h2><section><div class="grid" id="stats"></div></section><a id="wsum" href="#withdrawals"></a><div class="split"><section><h2>Trading equity curve</h2><div id="curve"></div><p id="tip" aria-live="polite"></p></section><section><div class="row" style="margin:0 0 8px"><button class="calprev" aria-label="Previous month">‹</button><h2 id="mon" style="margin:0"></h2><button class="calnext" aria-label="Next month">›</button></div><div class="cal" id="cal"></div></section></div><section><h2>Latest closed trades</h2><div id="recent"></div></section></div>
 <div class="page" id="p-pending" hidden><h2 class="title">Pending Orders</h2><section><p>Limit orders waiting to be triggered. They are not open trades and don’t affect your balance or results.</p><div id="pends"></div></section></div>
 <div class="page" id="p-open" hidden><div class="row"><h2 class="title" style="margin:0">Open Trades</h2><button class="main" id="newopen">+ New Trade</button></div><section><h2>Current Open Trades</h2><div id="opens"></div></section><section><h2>Trade ideas</h2><div id="ideas"></div></section></div>
 <div class="page" id="p-closed" hidden><h2 class="title">Closed Trades</h2><section><div id="closed"></div></section></div>
@@ -617,8 +618,8 @@ function renderNow(){
   const w=c.filter(t=>result(t)==='Win').map(t=>+t.pnl),l=c.filter(t=>result(t)==='Loss').map(t=>+t.pnl),r=c.filter(t=>+t.risk>0).map(t=>t.pnl/t.risk),net=bal-start;
   const out_=paidOut(cur);
   const stat=(k,v,k2='')=>`<div class="stat"><span>${k}</span><b class="${k2}">${v}</b></div>`;
-  if(on('dashboard'))$('stats').innerHTML=stat('Trades taken',all.filter(t=>t.status==='Open'||t.status==='Closed').length)+stat('Cash balance',money(bal-out_))+stat('Realised profit/loss',money(net),cls(net))+stat('Growth',pct(net,start),cls(net))
-    +stat('Win rate',c.length?Math.round(w.length/c.length*100)+'%':'–')+stat('Profit factor',l.length?(sum(w)/-sum(l)).toFixed(2):'–')+stat('Open trades',all.filter(t=>t.status==='Open').length)+stat('Score',(v=>v===null?'–':v+'/100')(scoreOf(c,before,a).total))+stat('Avg risk:reward',(v=>v.length?'1:'+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(2):'–')(c.map(rrOf).filter(v=>v!==null)));
+  if(on('dashboard'))$('stats').innerHTML=stat('Cash balance',money(bal-out_))+stat('Realised profit/loss',money(net),cls(net))+stat('Growth',pct(net,start),cls(net))
+    +stat('Win rate',c.length?Math.round(w.length/c.length*100)+'%':'–')+stat('Profit factor',l.length?(sum(w)/-sum(l)).toFixed(2):'–')+stat('Open trades',all.filter(t=>t.status==='Open').length)+stat('Score',(v=>v===null?'–':v+'/100')(scoreOf(c,before,a).total))+stat('Avg risk:reward',(v=>v.length?'1:'+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(2):'–')(c.map(rrOf).filter(v=>v!==null)))+tradeCard(all);
   const lo=Math.min(...pts),hi=Math.max(...pts),y=v=>hi===lo?65:120-(v-lo)/(hi-lo)*110;
   const line_=pts.map((v,i)=>i*600/(pts.length-1||1)+','+y(v)).join(' '),col_=net<0?'down':'up';
   curvePts=pts;
@@ -1201,6 +1202,9 @@ $('ckf').onsubmit=async ev=>{ev.preventDefault();const t=$('ckf').elements.items
 var wkOff=0,wkShown='',limitSaid='',galHtml='',stratHtml='';
 function rec(id){return meta.find(m=>m.id===id)||{}}
 function shiftDay(s,n){const d=new Date(s+'T12:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function tradeCard(list){
+  const now=today(),mon=shiftDay(now,-((new Date(now+'T12:00Z').getUTCDay()+6)%7)),end=shiftDay(mon,6),taken=list.filter(t=>t.status==='Open'||t.status==='Closed');
+  return `<button type="button" class="stat" id="tc" onclick="$('stats').classList.toggle('all')"><span class="wk1">Trades this week</span><b class="wk1">${taken.filter(t=>t.date>=mon&&t.date<=end).length}</b><small class="wk1">Tap to see total</small><span class="all1">Total trades taken</span><b class="all1">${taken.length}</b><small class="all1">Tap to see this week</small></button>`}
 function extraDraw(){
   const page=document.body.dataset.v,list=inAcc(cur),now=today(),L=rec('limits'),lf=$('lmf').elements;
   if(!$('lmf').contains(document.activeElement)&&!$('lmf').dataset.dirty){lf.loss.value=L.loss||'';lf.trades.value=L.trades||''}
