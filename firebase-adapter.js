@@ -78,13 +78,13 @@
 
     const gate = document.createElement('div');
     gate.id = 'gate';
-    gate.style.cssText = 'position:fixed;inset:0;z-index:999;background:#0b0d17;color:#eef0fa;display:flex;align-items:center;justify-content:center;padding:24px';
-    gate.innerHTML = `<form style="width:100%;max-width:320px;display:grid;gap:12px">
-      <img src="logo.png" alt="TradBook" style="width:100%;height:auto;margin-bottom:12px">
-      <input name="u" placeholder="Username" autocomplete="username" autocapitalize="none" required>
-      <input name="p" type="password" placeholder="Password" autocomplete="current-password" required>
+    gate.style.cssText = 'position:fixed;inset:0;z-index:999;background:#fff;color:#1f2233;display:flex;align-items:center;justify-content:center;overflow:auto';
+    gate.innerHTML = `<form style="max-width:400px;margin:auto;padding:24px;display:grid;gap:12px">
+      <img src="logo.png" alt="TradBook" style="width:180px;height:auto;margin-bottom:20px"><h1 style="margin:0;font-size:26px">Log in</h1>
+      <input name="u" placeholder="Username" aria-label="Username" autocomplete="username" autocapitalize="none" required>
+      <div class="pw"><input name="p" type="password" placeholder="Password" autocomplete="current-password" required><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" style="width:18px;height:18px;flex:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <button class="main">Log in</button>
-      <p role="alert" style="text-align:center;margin:0;color:#fb6f84"></p></form>`;
+      <p role="alert" style="text-align:center;margin:0;color:#d23f4a"></p></form><aside><h2>Your trading journal</h2><p>Log trades, review your performance and keep your plan in one place.</p></aside>`;
     document.body.append(gate);
     const form = gate.firstElementChild, msg = form.querySelector('p');
     const cfg = window.FIREBASE_CONFIG || {};
@@ -96,6 +96,7 @@
     fs.settings({ ignoreUndefinedProperties: true, merge: true });
     const sheet = document.createElement('style');
     sheet.textContent = [
+      '#gate input{min-height:48px;border-radius:11px;font-size:16px}#gate .pw{position:relative}#gate .pw input{width:100%;padding-right:70px}#gate .eye{box-shadow:none;display:flex;align-items:center;position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:36px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--mute);font-size:13px;font-weight:600;box-shadow:none}#gate .eye:hover{color:var(--ink);background:#efedfc;transform:translateY(-50%)}',
       '@keyframes tbspin{to{transform:rotate(360deg)}}',
       '@keyframes tbshine{to{transform:translateX(100%)}}',
       '@keyframes tbfade{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}',
@@ -118,6 +119,7 @@
     };
     const sleep = ms => new Promise(r => setTimeout(r, ms));
     let busyAt = 0;                          // when the button went into its loading state
+    form.querySelector('.eye').onclick = ev => { const i = form.p, show = i.type === 'password'; i.type = show ? 'text' : 'password'; ev.currentTarget.innerHTML = show ? '<svg viewBox="0 0 24 24" width="18" height="18" style="width:18px;height:18px;flex:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>' : '<svg viewBox="0 0 24 24" width="18" height="18" style="width:18px;height:18px;flex:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'; ev.currentTarget.setAttribute('aria-pressed', show); ev.currentTarget.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); i.focus(); };
     form.onsubmit = async ev => {
       ev.preventDefault();
       if (button.disabled) return;          // ignore extra clicks while logging in
@@ -132,7 +134,7 @@
       }
     };
     // No saved sessions: every launch or reload starts at the login page.
-    const button = form.querySelector('button');
+    const button = form.querySelector('button.main');
     button.disabled = true;
     auth.setPersistence(firebase.auth.Auth.Persistence.NONE)
       .then(() => auth.signOut())          // also clears a session saved by the old version

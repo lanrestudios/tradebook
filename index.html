@@ -14,7 +14,7 @@ html:not(.authed) body>:not(#gate){display:none!important}
 #bar b .logo{max-width:128px}
 @media (min-width:900px){body.mini nav#nav .brand{display:block!important;padding:4px 0 12px}body.mini nav#nav .brand img{content:url(favicon.png);width:36px;margin:auto}}
 </style>
-<meta name="theme-color" content="#0b0d17">
+<meta name="theme-color" content="#ffffff">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -283,15 +283,183 @@ input[type=file]{border:0;border-radius:10px;background:var(--field);padding:8px
 .dd-btn{border:0;border-radius:10px;background:var(--field);box-shadow:none}
 .dd-btn:hover{background:color-mix(in srgb,var(--acc) 9%,var(--field))}
 .dd-menu{border:0}
+
+/* ===== TradBook design system v2: same palette, new layouts ===== */
+:root{--r:16px;--r-sm:11px;--sh:0 1px 0 #ffffff08 inset,0 10px 30px -12px #000a;--ease:cubic-bezier(.2,.8,.2,1);--grad:linear-gradient(135deg,#6c7cff,#8b5cf6)}
+body{font-size:16px;line-height:1.55;font-feature-settings:'tnum','cv11';-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:inherit}
+.shell main{max-width:1180px;padding:20px 28px 40px}
+.title{font-size:30px;font-weight:700;letter-spacing:-.025em;margin:8px 0 18px}
+section,details:not(.t):not(.grp){background:linear-gradient(180deg,#171c2f,#141828);border:1px solid #ffffff0f;border-radius:var(--r);box-shadow:var(--sh);padding:22px}
+section>h2,.page>h2:not(.title){font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 14px}
+p{color:#c4c9dd}
+/* inputs and buttons */
+input,select,textarea{font-size:16px;min-height:48px;padding:12px 14px;border-radius:var(--r-sm);border:1px solid #ffffff14;background:#0e1120;transition:border-color .15s,box-shadow .15s}
+input[type=radio],input[type=checkbox]{min-height:0;padding:0;border:0;background:none;box-shadow:none}input[type=file]{min-height:0;padding:10px;font-size:14px}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px #6c7cff33}
+label{font-size:13px;font-weight:500;color:var(--mute)}
+button{min-height:44px;padding:10px 18px;font-size:15px;font-weight:600;border-radius:var(--r-sm);border:1px solid #ffffff17;background:#1b2036;color:var(--ink)}
+button:hover:not(:disabled){background:#222845;transform:translateY(-1px)}button:active:not(:disabled){transform:scale(.97)}button:disabled{opacity:.45}
+button.main,button.submit{background:var(--grad);border:0;color:#fff;box-shadow:0 8px 20px -8px #6c7cffaa}
+/* dashboard: two hero figures, then supporting numbers */
+.qa{display:flex;gap:10px;flex-wrap:wrap;margin:-6px 0 18px}.qa a{padding:9px 16px;border-radius:999px;background:#1b2036;border:1px solid #ffffff12;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;transition:background .15s}.qa a:hover{background:#252c4a}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+#stats .stat{background:#141828;border:1px solid #ffffff0f;border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh);transform:none}
+#stats .stat:nth-child(-n+2){grid-column:span 2;padding:26px 28px;background:linear-gradient(135deg,#1b2140,#141828)}
+#stats .stat:nth-child(-n+2) b{font-size:44px;letter-spacing:-.03em;line-height:1.1}
+#stats .stat span{font-size:12px;font-weight:600;letter-spacing:.07em}#stats .stat b{font-size:26px;font-weight:700;margin-top:6px}
+.split{gap:18px;margin-top:6px}#curve svg{height:230px}
+/* trade rows and cards */
+details.t{background:#141828;border:1px solid #ffffff0f;border-left:4px solid var(--mute);border-radius:var(--r);margin:12px 0;padding:6px 16px;box-shadow:var(--sh);transition:background .15s}
+details.t.buy{border-left-color:var(--up)}details.t.sell{border-left-color:var(--down)}details.t:hover{background:#181d33}
+details.t>summary{font-size:16px;font-weight:600;padding:14px 0;min-height:52px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ink)}
+details.t .body{padding:6px 0 16px;border-top:1px solid #ffffff0d;font-size:15px}
+details.t .body p{font-size:15px;color:#c4c9dd}details.t .body b{color:var(--mute);font-weight:500}details.t h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:16px 0 6px}
+#opens>p,#pends>p,#closed>p,#ideas>p,#recent>p,#list>p,#days>p{padding:34px 16px;text-align:center;border:1px dashed #ffffff1f;border-radius:var(--r);color:var(--mute)}
+table{font-size:15px}th{font-size:12px;font-weight:600;letter-spacing:.07em;color:var(--mute);padding:12px 12px 12px 0}td{padding:14px 12px 14px 0;font-weight:500}tr:hover td{background:#ffffff06}
+.up{color:var(--up)}.down{color:var(--down)}
+/* calendar and charts */
+.cal{gap:6px}.cal div{min-height:74px;border-radius:12px;padding:8px 4px;font-size:13px;background:#0e1120;border:1px solid #ffffff0b;transition:transform .15s}.cal div:not(.h):hover{transform:translateY(-2px)}
+.cal .up{background:#2dd4a722;border-color:#2dd4a755}.cal .down{background:#fb6f8422;border-color:#fb6f8455}
+.bar-row i{height:12px;border-radius:6px}
+/* dialogs and notices */
+dialog{border:1px solid #ffffff14;border-radius:22px;background:#171c30;box-shadow:0 30px 80px #000c;animation:sheet .28s var(--ease)}dialog::backdrop{background:#05070fcc;backdrop-filter:blur(6px)}
+@keyframes sheet{from{opacity:0;transform:translateY(18px) scale(.98)}}
+.seg.four span{padding:13px 4px;font-weight:600}
+.toast{border-radius:14px;font-size:15px;box-shadow:0 14px 34px -10px #000c}
+/* navigation */
+nav#nav{border-right:1px solid #ffffff0d;background:#0d1020}nav#nav a{min-height:46px;font-size:15px;border-radius:12px}nav#nav summary{font-size:12px}
+nav#nav a[aria-current=page]{background:linear-gradient(135deg,#6c7cff2e,#8b5cf61f);box-shadow:inset 3px 0 0 var(--acc)}
+#tabbar{display:none}
+@media (max-width:899px){
+ .shell main{padding:14px 14px calc(96px + env(safe-area-inset-bottom,0px))}.title{font-size:26px}
+ section{padding:16px;border-radius:14px}#burger{display:none}
+ #stats{grid-template-columns:1fr 1fr;gap:10px}#stats .stat:nth-child(-n+2){grid-column:span 2;padding:20px}#stats .stat:nth-child(-n+2) b{font-size:38px}#stats .stat b{font-size:22px}
+ .cal{gap:3px}.cal div{min-height:58px;font-size:11px;padding:5px 1px;border-radius:9px}
+ #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;justify-content:space-around;background:#0d1020ee;backdrop-filter:blur(14px);border-top:1px solid #ffffff12;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+ #tabbar a,#tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;padding:6px 2px;border:0;border-radius:12px;background:none;color:var(--mute);font-size:12px;font-weight:600;text-decoration:none;box-shadow:none}
+ #tabbar a[aria-current=page]{color:var(--ink);background:#6c7cff26}#tabbar svg.i{width:22px;height:22px}
+ body[data-v=form] #tabbar{display:none}
+ dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:92vh}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ===== floating pill navigation ===== */
+#nav,#tabbar,#shade,#burger{display:none!important}
+.shell,#bar{margin-left:0!important}.shell main{padding-bottom:40px!important;padding-top:6px}
+#bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px 4px;background:none;border:0}
+#bar::before{content:"";position:absolute;inset:0 0 -18px;background:linear-gradient(#0b0d17 60%,#0b0d1700);z-index:-1;pointer-events:none}
+#bar::after{content:"";flex:1;order:3}#bar .brandlink{flex:1;display:flex;align-items:center}#bar .logo{width:150px;max-width:none}
+#pill{order:2;position:relative;display:flex;align-items:center;gap:2px;padding:6px;border-radius:999px;background:#141828ec;backdrop-filter:blur(16px);border:1px solid #ffffff14;box-shadow:0 16px 40px -14px #000d,0 1px 0 #ffffff0d inset}
+#pill .ind{position:absolute;left:0;top:6px;bottom:6px;width:0;border-radius:999px;background:linear-gradient(135deg,#6c7cff55,#8b5cf644);box-shadow:inset 0 0 0 1px #6c7cff66,0 6px 18px -6px #6c7cffaa;transition:transform .4s cubic-bezier(.4,.1,.2,1),width .4s cubic-bezier(.4,.1,.2,1);pointer-events:none}
+#pill a,#pill button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border:0;border-radius:999px;background:none;color:var(--mute);font:600 15px/1 Inter,system-ui,sans-serif;text-decoration:none;box-shadow:none;transform:none;white-space:nowrap;transition:color .2s}
+#pill a:hover,#pill button:hover:not(:disabled){color:var(--ink);background:none;transform:none}#pill [aria-current=page]{color:var(--ink)}#pill svg.i{width:20px;height:20px;flex:none}
+#pill a:focus-visible,#pill button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+#moremenu{position:fixed;z-index:60;min-width:220px;overflow:auto;padding:8px;border-radius:22px;background:#171c30;border:1px solid #ffffff1a;box-shadow:0 24px 60px -12px #000e;transform-origin:var(--ox,100%) top}
+#moremenu[hidden]{display:none}#moremenu.open{animation:dd .2s cubic-bezier(.2,.8,.2,1)}@keyframes dd{from{opacity:0;transform:translateY(-8px) scale(.96)}}
+#moremenu a,#moremenu button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 14px;border:0;border-radius:14px;background:none;color:var(--ink);font:500 15px/1 Inter,system-ui,sans-serif;text-decoration:none;box-shadow:none;transform:none;justify-content:flex-start}
+#moremenu a:hover,#moremenu button:hover{background:#6c7cff1f;transform:none}#moremenu svg.i{width:20px;height:20px;color:var(--mute)}#moremenu .sep{height:1px;background:#ffffff12;margin:6px 8px}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid #ffffff0d;border-radius:16px;margin:8px 0;background:#10142a}.navrow.on{border-color:#6c7cff55}
+.nl{display:flex;align-items:center;gap:10px;font-weight:600}.nl svg.i{width:20px;height:20px;color:var(--mute)}.nb{display:flex;gap:6px}.nb button{min-height:40px;padding:6px 12px}
+@media (max-width:899px){#bar{padding:8px 10px 2px;flex-wrap:wrap;gap:8px}#bar::after{display:none}#bar .brandlink{flex:1 0 100%}#bar .logo{width:128px}
+ #pill{width:100%;gap:0}#pill a,#pill button{flex:1;flex-direction:column;gap:4px;min-height:56px;padding:0 2px;font-size:12px}#pill svg.i{width:22px;height:22px}}
+@media (min-width:600px) and (max-width:899px){#pill a,#pill button{flex-direction:row;gap:8px;font-size:14px;min-height:48px}#pill svg.i{width:20px;height:20px}}
+@media (prefers-reduced-motion:reduce){#pill .ind{transition-duration:.01ms}}
+
+#moremenu{display:grid;grid-template-columns:1fr 1fr;gap:2px;align-content:start}#moremenu[hidden]{display:none}
+#moremenu a,#moremenu button{min-height:46px;padding:0 12px;font-size:14px;gap:10px}#moremenu .sep{grid-column:1/-1}#moremenu #mlogout{grid-column:1/-1}
+
+/* ===== desktop: collapsible sidebar | mobile: floating bottom pill ===== */
+@media (min-width:900px){
+ #pill,#moremenu,#bar{display:none!important}
+ #nav{display:block!important;position:fixed;inset:0 auto 0 0;width:248px;transform:none;visibility:visible;z-index:40;background:#0d1020;border-right:1px solid #ffffff10;padding:18px 12px;overflow-y:auto;transition:width .25s cubic-bezier(.4,.1,.2,1)}
+ .shell{margin-left:248px!important;transition:margin-left .25s cubic-bezier(.4,.1,.2,1)}
+ body.mini #nav{width:72px}body.mini .shell{margin-left:72px!important}
+ #nav .brand{padding:2px 8px 16px;height:46px;overflow:hidden}#nav .brand img{width:150px;max-width:none}
+ body.mini #nav .brand{display:block!important}body.mini #nav .brand img{content:url(favicon.png);width:34px;margin:0 auto}
+ #nav a{min-height:44px;margin:2px 0;border-radius:11px;font-size:14.5px;position:relative;transition:background .15s,color .15s}
+ #nav a svg.i{width:20px;height:20px;flex:none}
+ body.mini #nav a{justify-content:center;padding:0}body.mini #nav a span,body.mini #nav summary{display:none}
+ body.mini #nav a:hover::after{content:attr(title);position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);padding:6px 10px;border-radius:8px;background:#222845;border:1px solid #ffffff1a;color:var(--ink);font-size:13px;white-space:nowrap;z-index:70;pointer-events:none}
+ #collapse{display:block!important;width:100%;margin-top:14px}
+}
+@media (max-width:899px){
+ #nav{display:none!important}
+ #bar{padding:10px 14px 0}#bar::before{display:none}#bar .brandlink{flex:1 0 100%}
+ #pill{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:auto;z-index:40;box-shadow:0 18px 44px -10px #000f,0 1px 0 #ffffff0d inset}
+ .shell main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
+ #moremenu.up.open{animation:ddu .2s cubic-bezier(.2,.8,.2,1)}@keyframes ddu{from{opacity:0;transform:translateY(8px) scale(.96)}}
+}
 </style>
-<header id="bar"><button type="button" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav">☰</button><b><img class="logo" src="logo.png" alt="TradBook"></b></header>
+<style id="tz">
+/* Design tokens: approximations of TradeZella's light app UI. Change colours here. */
+:root{--bg:#f4f5f8;--card:#fff;--soft:#f8f9fb;--ink:#1f2233;--mute:#676c81;--line:#e6e8ef;--acc:#6356e5;--tint:#efedfc;--up:#168a63;--down:#d23f4a;--upbg:#e5f6ef;--downbg:#fdebec;--field:#fff;--grad:#6356e5;--buy:#168a63;--sell:#d23f4a;--r:10px;--r-sm:8px;--sh:0 1px 2px #1f22330d;color-scheme:light}
+html,body{background:var(--bg);color:var(--ink)}body::before{background:var(--card)!important}
+p,details.t .body p{color:var(--mute)}
+section,details:not(.t):not(.grp),#stats .stat,#stats .stat:nth-child(-n+2),details.t,dialog,#moremenu,.toast,.dd-menu{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:var(--sh)}
+dialog,#moremenu,.toast,.dd-menu{box-shadow:0 16px 40px -12px #1f223340}dialog::backdrop{background:#1f223366}
+input,select,textarea{background:var(--field);border-color:var(--line);color:var(--ink)}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px #6356e533}
+button,.qa a{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:var(--sh)}
+button:hover:not(:disabled),.qa a:hover{background:var(--soft);transform:none}
+button.main,button.submit,button.main:hover:not(:disabled),button.submit:hover:not(:disabled){background:var(--acc);color:#fff;box-shadow:none}
+button.main:hover:not(:disabled),button.submit:hover:not(:disabled){filter:brightness(.93)}
+.grid .stat,.navrow,.cal div,.cal .dh,.cal .wk,.cal a,.cal a.we,progress,progress::-webkit-progress-bar{background:var(--soft);border-color:var(--line)}
+.cal .bl{background:transparent}.cal .wk em,.pill{color:var(--acc)}
+.cal .up,.cal a.up{background:var(--upbg);border-color:#a9ddc8}.cal .down,.cal a.down{background:var(--downbg);border-color:#f3bfc3}
+.cal a.today:not(.up):not(.down){background:var(--tint);border-color:var(--acc)}
+details.t:hover,tr:hover td{background:var(--soft)}details.t .body{border-color:var(--line)}
+.title{font-size:22px;letter-spacing:-.01em}section{padding:18px}
+section>h2,.page>h2:not(.title){text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink)}
+#stats .stat,#stats .stat:nth-child(-n+2){grid-column:auto;padding:16px}
+#stats .stat b,#stats .stat:nth-child(-n+2) b{font-size:24px;letter-spacing:-.01em}
+#stats .stat span{text-transform:none;letter-spacing:0;font-size:13px;color:var(--mute)}
+#pill{background:#fffffff2;border-color:var(--line);box-shadow:0 12px 32px -10px #1f223345}
+#pill .ind{background:var(--tint);box-shadow:none}#pill [aria-current=page]{color:var(--acc)}
+#pill a:hover,#pill button:hover:not(:disabled){box-shadow:none;background:none}#pill button{box-shadow:none}
+#moremenu a,#moremenu button{box-shadow:none}#moremenu a:hover,#moremenu button:hover{background:var(--tint)}#moremenu .sep{background:var(--line)}
+@media(min-width:900px){
+ nav#nav{background:var(--card);border-color:var(--line)}
+ nav#nav a{color:var(--mute);font-weight:500}nav#nav a:hover{background:var(--soft);color:var(--ink)}
+ nav#nav a[aria-current=page]{background:var(--tint);color:var(--acc);box-shadow:inset 3px 0 0 var(--acc);font-weight:600}
+ body.mini nav#nav a:hover::after{background:var(--ink);color:#fff}
+ .shell main{max-width:1320px}
+}
+#gate>form,#gate>aside{flex:1}
+#gate>aside{display:none}
+@media(min-width:900px){#gate>aside{display:flex;flex-direction:column;justify-content:center;align-self:stretch;padding:8%;background:var(--acc);color:#fff}#gate>aside h2{font-size:36px;line-height:1.2;margin:0 0 12px}#gate>aside p{color:#fff;font-size:17px}}
+
+:root[data-mode=dark]{--bg:#0f111a;--card:#181b27;--soft:#1f2332;--ink:#eef0f7;--mute:#9aa0b8;--line:#2b3042;--acc:#8b7ff5;--tint:#28264a;--up:#3ccf94;--down:#ff6b74;--upbg:#12372c;--downbg:#3d1d26;--field:#141723;--buy:#3ccf94;--sell:#ff6b74;color-scheme:dark}
+:root[data-mode=dark] #pill{background:#181b27f2}
+:root[data-mode=dark] .cal .up,:root[data-mode=dark] .cal a.up{border-color:#1f6a50}
+:root[data-mode=dark] .cal .down,:root[data-mode=dark] .cal a.down{border-color:#7a3440}
+:root[data-mode=dark] :is(button.main,button.submit),:root[data-mode=dark] #gate>aside{background:#6356e5}
+#gate{background:var(--bg)!important;color:var(--ink)!important}
+body.mini nav#nav a:hover::after{color:var(--card)!important}
+#ck{border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:14px 0}#ck legend{font-weight:600;font-size:14px}.ckrow{display:flex;align-items:center;gap:10px;min-height:40px;color:var(--ink);font-size:15px}.ckrow input{width:20px;height:20px;flex:none;accent-color:var(--acc)}
+@media(max-width:899px){#bar#bar{background:var(--bg);padding-bottom:6px}}
+#limit{background:var(--downbg);color:var(--down);border:1px solid var(--down);border-radius:10px;padding:10px 14px;font-weight:600}#gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}#gal figure{margin:0}#gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid var(--line)}#gal figcaption{font-size:13px}#gal p{grid-column:1/-1}#wkf button{margin-top:10px}
+#pill a,#pill button,#moremenu a,#moremenu button{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#pill a:focus:not(:focus-visible),#pill button:focus:not(:focus-visible),#pill a:active,#pill button:active:not(:disabled){outline:0;background:transparent}
+#mode#mode{display:block!important;visibility:visible!important;position:absolute;top:8px;right:14px;z-index:1000;min-height:34px;padding:4px 12px;font-size:13px;border-radius:999px}
+</style>
+<button type="button" id="mode"></button>
+<script>(()=>{const r=document.documentElement,b=document.getElementById('mode'),set=m=>{r.dataset.mode=m;b.textContent=m==='dark'?'Light mode':'Dark mode';document.querySelector('meta[name=theme-color]')?.setAttribute('content',m==='dark'?'#0f111a':'#ffffff')};
+let m='light';try{m=localStorage.getItem('tradbook-mode')||m}catch(e){}set(m);
+b.onclick=()=>{const n=r.dataset.mode==='dark'?'light':'dark';set(n);try{localStorage.setItem('tradbook-mode',n)}catch(e){}}})()</script>
+<header id="bar"><button type="button" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav">☰</button><a class="brandlink" href="#dashboard" aria-label="TradBook home"><img class="logo" src="logo.png" alt="TradBook"></a><nav id="pill" aria-label="Main navigation"><span class="ind" aria-hidden="true"></span></nav></header>
+<div id="moremenu" role="menu" aria-label="More sections" hidden></div>
 <div class="shell">
-<nav id="nav" aria-label="Pages"><div class="brand"><img class="logo" src="logo.png" alt="TradBook"></div><details class="grp" open><summary>Overview</summary><a href="#dashboard" title="Dashboard"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 11h8v10h-8zM3 13h8v8H3z"/></svg><span>Dashboard</span></a></details><details class="grp" open><summary>Trading</summary><a href="#open" title="Open Trades"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 3"/></svg><span>Open Trades</span></a><a href="#pending" title="Pending Orders"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12M6 22h12M7 2v4l5 5 5-5V2M7 22v-4l5-5 5 5v4"/></svg><span>Pending Orders</span></a><a href="#closed" title="Closed Trades"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Closed Trades</span></a><a href="#history" title="Trade History"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg><span>Trade History</span></a></details><details class="grp" open><summary>Analytics</summary><a href="#analytics" title="Performance"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Performance</span></a><a href="#reports" title="Reports"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM9 13h7M9 17h7"/></svg><span>Reports</span></a><a href="#calendar" title="Calendar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"/></svg><span>Calendar</span></a><a href="#score" title="Score"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg><span>Score</span></a></details><details class="grp" open><summary>Tools</summary><a href="#playbook" title="Strategy Playbook"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a2 2 0 012 2v14a3 3 0 00-3-2H4zM20 4h-7M13 20a3 3 0 013-2h4V4"/></svg><span>Strategy Playbook</span></a><a href="#mistakes" title="Mistake Tracker"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><span>Mistake Tracker</span></a></details><details class="grp" open><summary>Accounts</summary><a href="#withdrawals" title="Withdrawals"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3zM3 11h18M12 3v0M16 15h2"/></svg><span>Withdrawals</span></a><a href="#prop" title="Prop Firm Tracker"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4a4 4 0 004 5M16 6h4a4 4 0 01-4 5M12 14v5M8 21h8"/></svg><span>Prop Firm Tracker</span></a></details><details class="grp" open><summary>Personal</summary><a href="#goals" title="Goals"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z"/></svg><span>Goals</span></a><a href="#psychology" title="Psychology"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 16 2 12 3 8c1-5 7-5 9-1 2-4 8-4 9 1 1 4-2 8-9 13z"/></svg><span>Psychology</span></a></details><details class="grp" open><summary>Preferences</summary><a href="#preferences" title="Settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"/></svg><span>Settings</span></a></details><button type="button" id="collapse" aria-label="Collapse sidebar">«</button></nav><div id="shade"></div>
+<nav id="nav" aria-label="Pages"><div class="brand"><img class="logo" src="logo.png" alt="TradBook"></div><details class="grp" open><summary>Overview</summary><a href="#dashboard" title="Dashboard"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 11h8v10h-8zM3 13h8v8H3z"/></svg><span>Dashboard</span></a></details><details class="grp" open><summary>Trading</summary><a href="#open" title="Open Trades"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 3"/></svg><span>Open Trades</span></a><a href="#pending" title="Pending Orders"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12M6 22h12M7 2v4l5 5 5-5V2M7 22v-4l5-5 5 5v4"/></svg><span>Pending Orders</span></a><a href="#closed" title="Closed Trades"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Closed Trades</span></a><a href="#history" title="Trade History"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg><span>Trade History</span></a></details><details class="grp" open><summary>Analytics</summary><a href="#analytics" title="Performance"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Performance</span></a><a href="#reports" title="Reports"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM9 13h7M9 17h7"/></svg><span>Reports</span></a><a href="#calendar" title="Calendar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"/></svg><span>Calendar</span></a><a href="#score" title="Score"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg><span>Score</span></a></details><details class="grp" open><summary>Tools</summary><a href="#playbook" title="Strategy Playbook"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a2 2 0 012 2v14a3 3 0 00-3-2H4zM20 4h-7M13 20a3 3 0 013-2h4V4"/></svg><span>Strategy Playbook</span></a><a href="#weekly" title="Weekly Review"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 15l3 3 5-5"/></svg><span>Weekly Review</span></a><a href="#gallery" title="Screenshot Gallery"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 17l5-5 4 4 3-3 6 6M15 9h.01"/></svg><span>Screenshot Gallery</span></a><a href="#mistakes" title="Mistake Tracker"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><span>Mistake Tracker</span></a></details><details class="grp" open><summary>Accounts</summary><a href="#withdrawals" title="Withdrawals"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3zM3 11h18M12 3v0M16 15h2"/></svg><span>Withdrawals</span></a><a href="#prop" title="Prop Firm Tracker"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4a4 4 0 004 5M16 6h4a4 4 0 01-4 5M12 14v5M8 21h8"/></svg><span>Prop Firm Tracker</span></a></details><details class="grp" open><summary>Personal</summary><a href="#goals" title="Goals"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z"/></svg><span>Goals</span></a><a href="#psychology" title="Psychology"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 16 2 12 3 8c1-5 7-5 9-1 2-4 8-4 9 1 1 4-2 8-9 13z"/></svg><span>Psychology</span></a></details><details class="grp" open><summary>Preferences</summary><a href="#preferences" title="Settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"/></svg><span>Settings</span></a></details><button type="button" id="collapse" aria-label="Collapse sidebar">«</button></nav><div id="shade"></div>
+<nav id="tabbar" aria-label="Main"><a href="#dashboard"><svg class="i" viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 11h8v10h-8zM3 13h8v8H3z"/></svg>Home</a><a href="#open"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 3"/></svg>Open</a><a href="#pending"><svg class="i" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2v4l5 5 5-5V2M7 22v-4l5-5 5 5v4"/></svg>Pending</a><a href="#history"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg>History</a><button type="button" id="more"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>More</button></nav>
 <main>
 <div id="top">
 <p id="note" role="status">Loading your journal…</p>
 <label>Account<select id="acc"></select></label></div>
-<div class="page" id="p-dashboard" hidden><h2 class="title">Dashboard</h2><section><div class="grid" id="stats"></div></section><a id="wsum" href="#withdrawals"></a><div class="split"><section><h2>Trading equity curve</h2><div id="curve"></div><p id="tip" aria-live="polite"></p></section><section><div class="row" style="margin:0 0 8px"><button class="calprev" aria-label="Previous month">‹</button><h2 id="mon" style="margin:0"></h2><button class="calnext" aria-label="Next month">›</button></div><div class="cal" id="cal"></div></section></div><section><h2>Latest closed trades</h2><div id="recent"></div></section></div>
+<p id="limit" role="alert" hidden></p>
+<div class="page" id="p-weekly" hidden><h2 class="title">Weekly Review</h2><section><div class="row"><button type="button" id="wkprev">Previous week</button><b id="wklabel"></b><button type="button" id="wknext">Next week</button></div><div id="wkout"></div></section><section><h2>Focus for next week</h2><form id="wkf"><textarea name="focus" rows="3" aria-label="Focus for next week"></textarea><button class="main">Save focus</button></form></section></div>
+<div class="page" id="p-gallery" hidden><h2 class="title">Screenshot Gallery</h2><section><div class="grid"><label>Strategy<select id="gstrat"></select></label><label>Result<select id="gres"><option value="">All results</option><option>Win</option><option>Loss</option><option>Break-even</option><option value="Open">Still open</option></select></label></div><div id="gal"></div></section></div>
+<div class="page" id="p-dashboard" hidden><h2 class="title">Dashboard</h2><div class="qa"><a href="#open">Open trades</a><a href="#pending">Pending orders</a><a href="#history">Trade history</a><a href="#reports">Reports</a></div><section><div class="grid" id="stats"></div></section><a id="wsum" href="#withdrawals"></a><div class="split"><section><h2>Trading equity curve</h2><div id="curve"></div><p id="tip" aria-live="polite"></p></section><section><div class="row" style="margin:0 0 8px"><button class="calprev" aria-label="Previous month">‹</button><h2 id="mon" style="margin:0"></h2><button class="calnext" aria-label="Next month">›</button></div><div class="cal" id="cal"></div></section></div><section><h2>Latest closed trades</h2><div id="recent"></div></section></div>
 <div class="page" id="p-pending" hidden><h2 class="title">Pending Orders</h2><section><p>Limit orders waiting to be triggered. They are not open trades and don’t affect your balance or results.</p><div id="pends"></div></section></div>
 <div class="page" id="p-open" hidden><div class="row"><h2 class="title" style="margin:0">Open Trades</h2><button class="main" id="newopen">+ New Trade</button></div><section><h2>Current Open Trades</h2><div id="opens"></div></section><section><h2>Trade ideas</h2><div id="ideas"></div></section></div>
 <div class="page" id="p-closed" hidden><h2 class="title">Closed Trades</h2><section><div id="closed"></div></section></div>
@@ -301,7 +469,7 @@ input[type=file]{border:0;border-radius:10px;background:var(--field);padding:8px
 <label>Symbol<select id="fp"></select></label>
 <label>Sort by<select id="so"><option value="new">Newest</option><option value="old">Oldest</option><option value="best">Biggest profit</option><option value="worst">Biggest loss</option></select></label>
 </div><div class="row"><span id="count"></span><button id="csv">Export CSV</button></div><div id="list"></div></section></div>
-<div class="page" id="p-analytics" hidden><h2 class="title">Performance</h2><section><div class="grid"><label>Period<select id="range"><option value="">All time</option><option value="30">Last 30 days</option><option value="month">This month</option><option value="custom">Custom</option></select></label><label>From<input type="date" id="from"></label><label>To<input type="date" id="to"></label><label>Charts show<select id="metric"><option value="net">Net P&amp;L</option><option value="win">Win rate</option></select></label></div></section><section><div class="grid" id="stats2"></div></section><section><h2>Monthly returns</h2><div id="months"></div></section><section><h2>By instrument</h2><div id="bysym"></div></section><section><h2>By trading session</h2><div id="bysess"></div></section><section><h2>By weekday (entry date)</h2><div id="byday"></div></section><section><h2>Buy vs Sell</h2><div id="byside"></div></section><section><h2>By strategy</h2><div id="bysetup"></div></section><p>Tap a bar for details. Sessions come from the Trading Session you pick on each trade.</p><section><h2>By timeframe</h2><div id="bytf"></div></section></div>
+<div class="page" id="p-analytics" hidden><h2 class="title">Performance</h2><section><div class="grid"><label>Period<select id="range"><option value="">All time</option><option value="30">Last 30 days</option><option value="month">This month</option><option value="custom">Custom</option></select></label><label>From<input type="date" id="from"></label><label>To<input type="date" id="to"></label><label>Charts show<select id="metric"><option value="net">Net P&amp;L</option><option value="win">Win rate</option></select></label></div></section><section><div class="grid" id="stats2"></div></section><section><h2>Monthly returns</h2><div id="months"></div></section><section><h2>By instrument</h2><div id="bysym"></div></section><section><h2>By trading session</h2><div id="bysess"></div></section><section><h2>By weekday (entry date)</h2><div id="byday"></div></section><section><h2>Buy vs Sell</h2><div id="byside"></div></section><section><h2>By strategy</h2><div id="bysetup"></div></section><p>Tap a bar for details. Sessions come from the Trading Session you pick on each trade.</p><section><h2>Pre-trade checklist</h2><div id="ckstats"></div></section><section><h2>By timeframe</h2><div id="bytf"></div></section></div>
 <div class="page" id="p-psychology" hidden><h2 class="title">Trading Journal and Psychology</h2><section><h2>By feeling</h2><div id="bymood"></div></section><section><h2>Plan discipline</h2><div id="byplan"></div></section><section><h2>Journal entries</h2><div id="journal"></div></section></div>
 <div class="page" id="p-reports" hidden><h2 class="title">Performance Reports</h2><section><div class="row" style="margin:0"><select id="rtype" aria-label="Report type" style="width:auto"><option value="week">Weekly</option><option value="month">Monthly</option><option value="year">Yearly</option></select><span><button id="rprev" aria-label="Previous period">‹</button> <button id="rnext" aria-label="Next period">›</button></span></div><h2 id="rtitle" style="margin:12px 0"></h2><div id="report"></div><div class="row"><button id="rcsv">Export CSV</button><button class="main" id="rpdf">Export PDF</button></div></section></div>
 <div class="page" id="p-score" hidden><h2 class="title">Trading Performance Score</h2><section><label>Period<select id="srange"><option value="">All time</option><option value="30">Last 30 days</option><option value="7">Last 7 days</option></select></label><div id="score"></div></section>
@@ -324,7 +492,7 @@ input[type=file]{border:0;border-radius:10px;background:var(--field);padding:8px
 <div class="page" id="p-withdrawals" hidden><h2 class="title">Withdrawals</h2><section><div class="grid" id="wstats"></div></section><section><h2 id="wt">Add a withdrawal</h2><form id="wf"><div class="grid"><label>Account / Prop Firm<select name="account"></select></label><label>Amount (USD)<input name="amount" type="number" step="0.01" min="0.01" required></label><label>Date<input name="date" type="date" required></label><label>Method<select name="method"><option>Bank transfer</option><option>Crypto</option><option>Rise</option><option>Deel</option><option>PayPal</option><option>Other</option></select></label><label>Reference ID (optional)<input name="ref" ></label><label>Fees (optional)<input name="fees" type="number" step="0.01" min="0"></label><label>Net amount received<input name="net" type="number" step="0.01" min="0"></label><label>Status<select name="status"><option>Pending</option><option>Approved</option><option>Paid</option><option>Rejected</option></select></label></div><label>Notes (optional)<textarea name="notes" rows="2"></textarea></label><div class="row"><button type="button" id="wcancel">Cancel</button><button class="main" id="wsave" disabled>Save withdrawal</button></div><p id="werr" class="down" role="alert"></p></form></section><section><h2>History</h2><label>Show account<select id="wfilter"></select></label><div id="wlist"></div></section></div>
 <div class="page" id="p-day" hidden><p><a class="back" href="#calendar">← Back to calendar</a></p><h2 class="title" id="daytitle"></h2><div id="dayview"></div></div>
 <div class="page" id="p-prop" hidden><h2 class="title">Prop Firm Tracker</h2><div id="props"></div></div>
-<div class="page" id="p-preferences" hidden><h2 class="title">Settings</h2><section><h2>Accounts</h2><div id="accs"></div>
+<div class="page" id="p-preferences" hidden><h2 class="title">Settings</h2><section><h2>Pre-trade checklist</h2><form id="ckf"><label>Your rules, one per line<textarea name="items" rows="4" placeholder="Trend matches my bias&#10;Stop loss is set&#10;Risk is within my limit"></textarea></label><button class="main">Save checklist</button></form></section><section><h2>Daily limits</h2><form id="lmf"><label>Maximum loss per day ($)<input type="number" min="0" step="any" name="loss"></label><label>Maximum trades per day<input type="number" min="0" step="1" name="trades"></label><button class="main">Save limits</button></form></section><section><h2>Accounts</h2><div id="accs"></div>
 <form id="af"><h3 id="at">Add an account</h3>
 <div class="grid">
 <label>Name<input name="name" required placeholder="e.g. FundingPips 10k"></label>
@@ -340,6 +508,7 @@ input[type=file]{border:0;border-radius:10px;background:var(--field);padding:8px
 
 <section><h2>Symbols</h2><div id="syms" class="shots"></div>
 <form id="sf" class="row"><input name="sym" required aria-label="New symbol" placeholder="e.g. US30" style="flex:1;width:auto"><button id="ssave" disabled>Add symbol</button></form></section>
+<section><h2>Navigation Customisation</h2><p>Choose up to 5 sections for the main bar. Everything else stays in <b>More</b>. Removing a section only hides it from the bar. Nothing is deleted.</p><div id="navset"></div><div class="row" style="justify-content:flex-start"><button type="button" id="navreset">Reset to default</button></div></section>
 <section><h2>Timeframes</h2><div id="tfs" class="shots"></div>
 <form id="tff" class="row"><input name="tf" required maxlength="8" autocomplete="off" aria-label="New timeframe" placeholder="e.g. H2" style="flex:1;width:auto"><button id="tfsave" disabled>Add timeframe</button></form></section>
 </div>
@@ -366,6 +535,7 @@ input[type=file]{border:0;border-radius:10px;background:var(--field);padding:8px
 <div class="grid"><label>Account<select name="account"></select></label><input type="hidden" name="status" value="Open"><label>Feeling<select name="mood"><option>Calm</option><option>Confident</option><option>Anxious</option><option>FOMO</option><option>Revenge</option></select></label><label>Followed my plan?<select name="plan"><option value="">Not recorded</option><option>Yes</option><option>No</option></select></label></div>
 <label>Trade idea and thought process<textarea name="notes" rows="3"></textarea></label><label>Emotions in your own words<textarea name="feel" rows="2"></textarea></label>
 <div id="resbox"><h3>Result and review</h3><div class="grid"><label>Exit price<input type="number" step="any" name="exit"></label><label>Final P&amp;L ($, from your broker)<input type="number" step="any" name="pnl"></label><label>Closing outcome<select name="how"><option value="">Not set</option><option>Manually Closed</option><option>Take Profit</option><option>Stop Loss</option><option>Breakeven</option></select></label><label>Closing date and time<input type="datetime-local" name="closedAt"></label></div><label>Post-trade review: what went well, what to fix<textarea name="review" rows="3"></textarea></label></div></details>
+<fieldset id="ck" hidden><legend>Pre-trade checklist</legend><div id="cklist"></div></fieldset>
 <p id="err" class="down" role="alert"></p>
 <button class="wide submit" id="save" disabled>SUBMIT</button>
 </form></section><datalist id="pairs"></datalist></div>
@@ -430,6 +600,7 @@ function options(el,pairs,val){el.innerHTML=pairs.map(([v,l])=>`<option value="$
 let ver=0,rq=0;const drawn={};
 function render(){ver++;if(rq)return;rq=1;const run=()=>{if(rq)renderNow()};requestAnimationFrame(run);setTimeout(run,60)}
 function renderNow(){
+  ckFill();extraDraw();
   rq=0;const pg=document.body.dataset.v||'dashboard',on=(...p)=>p.includes(pg);
   const list=accounts(),opts=list.map(a=>[a.id,a.name]);
   cur=account(cur).id;options($('acc'),opts,cur);options(F('account'),opts,F('account').value||cur);
@@ -446,8 +617,8 @@ function renderNow(){
   const w=c.filter(t=>result(t)==='Win').map(t=>+t.pnl),l=c.filter(t=>result(t)==='Loss').map(t=>+t.pnl),r=c.filter(t=>+t.risk>0).map(t=>t.pnl/t.risk),net=bal-start;
   const out_=paidOut(cur);
   const stat=(k,v,k2='')=>`<div class="stat"><span>${k}</span><b class="${k2}">${v}</b></div>`;
-  if(on('dashboard'))$('stats').innerHTML=stat('Cash balance',money(bal-out_))+stat('Realised profit/loss',money(net),cls(net))+stat('Growth',pct(net,start),cls(net))
-    +stat('Win rate',c.length?Math.round(w.length/c.length*100)+'%':'–')+stat('Profit factor',l.length?(sum(w)/-sum(l)).toFixed(2):'–')+stat('Open trades',all.filter(t=>t.status==='Open').length)+stat('Score',(v=>v===null?'–':v+'/100')(scoreOf(c,before,a).total));
+  if(on('dashboard'))$('stats').innerHTML=stat('Trades taken',all.filter(t=>t.status==='Open'||t.status==='Closed').length)+stat('Cash balance',money(bal-out_))+stat('Realised profit/loss',money(net),cls(net))+stat('Growth',pct(net,start),cls(net))
+    +stat('Win rate',c.length?Math.round(w.length/c.length*100)+'%':'–')+stat('Profit factor',l.length?(sum(w)/-sum(l)).toFixed(2):'–')+stat('Open trades',all.filter(t=>t.status==='Open').length)+stat('Score',(v=>v===null?'–':v+'/100')(scoreOf(c,before,a).total))+stat('Avg risk:reward',(v=>v.length?'1:'+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(2):'–')(c.map(rrOf).filter(v=>v!==null)));
   const lo=Math.min(...pts),hi=Math.max(...pts),y=v=>hi===lo?65:120-(v-lo)/(hi-lo)*110;
   const line_=pts.map((v,i)=>i*600/(pts.length-1||1)+','+y(v)).join(' '),col_=net<0?'down':'up';
   curvePts=pts;
@@ -489,9 +660,10 @@ function renderNow(){
     +line('Risk',+t.risk?money(+t.risk)+' ('+pct(+t.risk,before[t.id])+')':'')+line('Strategy',t.setup)+line('Timeframe',t.tf)+line('Session',session(t))
     +line('Idea',t.notes)+line('Feeling',[t.mood,t.feel].filter(Boolean).join('. '))+line('Followed plan',t.plan||'Not recorded')+pics('Before screenshot',t.shots);
   const buttons=t=>`${t.status==='Closed'?`<button data-r="${esc(t.id)}">${armed==='r'+t.id?'Tap again: clears exit and P&L':'Move back to open'}</button> `:''}<button data-m="${esc(t.id)}">Log mistake</button> <button data-e="${esc(t.id)}">Edit</button> <button data-d="${esc(t.id)}">${armed===t.id?'Tap again to delete':'Delete'}</button>`;
-  const box=(t,head,body)=>`<details class="t" data-id="${esc(t.id)}" ${open.has(t.id)?'open':''} style="border-radius:0;border-width:1px 0 0;margin:8px 0 0;padding:8px 0"><summary>${head}</summary><div class="body">${body}</div></details>`;
+  const box=(t,head,body)=>`<details class="t ${t.dir==='Buy'?'buy':'sell'}" data-id="${esc(t.id)}" ${open.has(t.id)?'open':''} style="border-radius:0;border-width:1px 0 0;margin:8px 0 0;padding:8px 0"><summary>${head}</summary><div class="body">${body}</div></details>`;
   const live=all.filter(t=>t.status==='Open');
   if(on('pending'))$('pends').innerHTML=all.filter(t=>t.status==='Pending').map(t=>box(t,`${esc(t.pair)} ${esc(t.otype||t.dir)} at ${esc(t.entry)}`,entry(t)+`<p><button data-e="${esc(t.id)}">Edit</button></p>`)+`<div class="row" style="justify-content:flex-start;gap:8px"><button class="main" data-tg="${esc(t.id)}">Trigger order</button><button data-d="${esc(t.id)}">${armed===t.id?'Tap again to cancel':'Cancel order'}</button></div>`).join('')||'<p>No pending orders.</p>';
+  if(on('preferences'))drawNavSettings();buildNav();
   if(on('open'))$('opens').innerHTML=live.map(t=>box(t,`${esc(t.pair)} ${esc(t.dir)}, entry ${esc(t.entry)}, opened ${esc(stamp(t))}`,entry(t)+`<p>${buttons(t)}</p>`)+`<button class="main" data-c="${esc(t.id)}">Close trade</button>`).join('')||'<p>No open trades.</p>';
   const full=t=>{const done=t.status==='Closed';return box(t,`${esc(day(t))} ${esc(t.pair)} ${esc(t.dir)} <span class="${done?cls(+t.pnl):''}">${done?money(+t.pnl)+' '+result(t):t.status}</span>`,
     '<h3>Entry</h3>'+entry(t)+(done?'<h3>Exit</h3>'+line('Outcome',t.how||result(t))+line('Closed',t.closedAt?.replace('T',' '))+line('Exit price',t.exit)
@@ -516,7 +688,7 @@ function renderNow(){
     const rows=Object.entries(g).map(([k,v])=>({k,n:v.length,net:sum(v.map(t=>+t.pnl)),win:Math.round(v.filter(t=>result(t)==='Win').length/v.length*100)}));
     const max=Math.max(1,...rows.map(x=>Math.abs(x.net)));
     $(id).innerHTML=rows.sort((a,b)=>b.net-a.net).map(x=>`<details class="bar-row" data-key="${esc(id+x.k)}" ${openBars.has(id+x.k)?'open':''}><summary><span class="row"><span>${esc(x.k)}</span><b class="${win?'':cls(x.net)}">${win?x.win+'%':money(x.net)}</b></span><i style="width:${win?x.win:Math.abs(x.net)/max*100}%;background:var(--${win?'acc':x.net<0?'down':'up'})"></i></summary><p>${x.n} trade${x.n>1?'s':''}, ${x.win}% win rate, net ${money(x.net)}, average ${money(x.net/x.n)}</p></details>`).join('')||'<p>No closed trades in this period.</p>'};
-  chart('bysym',t=>t.pair);chart('bysess',session);chart('byday',weekday);chart('byside',t=>t.dir==='Buy'?'BUY':'SELL');chart('bysetup',stratName);
+  chart('bysym',t=>t.pair);chart('bysess',session);chart('byday',weekday);chart('byside',t=>t.dir==='Buy'?'BUY':'SELL');chart('bysetup',stratName);ckStats(ac);
   }
   // playbook
   const ys=plays(),sv=F('strat').value;options(F('strat'),[['','None'],...ys.map(y=>[y.id,y.name])],sv);rules();drawTf();
@@ -628,14 +800,14 @@ function drawShots(){
   if(items.every(Boolean)&&items.length<6)items.push(null);
   $('shots').innerHTML=items.map(x=>x?`<button type="button" data-${x.k}="${esc(x.id)}" aria-label="Remove screenshot"><img src="${esc(x.src)}" alt="Screenshot"><b>✕</b></button>`:`<button type="button" data-add="1" aria-label="Add screenshot"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M3 4V1h2v3h3v2H5v3H3V6H0V4zm3 6V7h3V4h7l1.8 2H21a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V10zm7 9a5 5 0 100-10 5 5 0 000 10zm0-2a3 3 0 110-6 3 3 0 010 6z"/></svg></button>`).join('');
 }
-const PAGES=['pending','withdrawals','calendar','goals','reports','score','playbook','mistakes','dashboard','open','closed','history','analytics','psychology','prop','preferences'];
-function go(id){document.body.dataset.v=id;document.querySelectorAll('.page').forEach(d=>d.hidden=d.id!=='p-'+id);if(id!=='form'&&drawn[id]!==ver)renderNow();document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+(id==='day'?'calendar':id)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));window.scrollTo(0,0);const a=document.querySelector('#nav [aria-current]');if(a)a.closest('details').open=true;document.body.classList.remove('drawer')}
+const PAGES=['weekly','gallery','pending','withdrawals','calendar','goals','reports','score','playbook','mistakes','dashboard','open','closed','history','analytics','psychology','prop','preferences'];
+function go(id){document.body.dataset.v=id;if(id!=='form')navCur=id==='day'?'calendar':id;placeInd();closeMore();document.querySelectorAll('#tabbar a').forEach(a=>a.getAttribute('href')==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));document.querySelectorAll('.page').forEach(d=>d.hidden=d.id!=='p-'+id);if(id!=='form'&&drawn[id]!==ver)renderNow();document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+(id==='day'?'calendar':id)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));window.scrollTo(0,0);const a=document.querySelector('#nav [aria-current]');if(a)a.closest('details').open=true;document.body.classList.remove('drawer')}
 function route(){const h=location.hash.slice(1);shut();
   if(/^day-\d{4}-\d\d-\d\d$/.test(h)){selDay=h.slice(4);render();return go('day')}selDay='';go(PAGES.includes(h)?h:'dashboard')}
 function open_(id){if(location.hash==='#'+id)go(id);else location.hash=id}
 const result_=()=>$('resbox').hidden=F('status').value!=='Closed';
 function lock(){}
-function reset(){f.reset();F('status').value='Open';F('otype').value='Market Order';rrSel=0;$('rules').textContent='';lock();F('date').value=today();F('time').value=new Date().toTimeString().slice(0,5);F('account').value=cur;editing=null;stamped=false;shots=[];removed=[];$('more').open=false;pending=[];$('tfadd').hidden=true;$('tfnew').value='';$('err').textContent='';drawShots();check();result_()}
+function reset(){f.reset();F('status').value='Open';F('otype').value='Market Order';rrSel=0;$('rules').textContent='';lock();F('date').value=today();F('time').value=new Date().toTimeString().slice(0,5);F('account').value=cur;editing=null;stamped=false;shots=[];removed=[];$('more').open=false;pending=[];$('tfadd').hidden=true;$('tfnew').value='';$('err').textContent='';drawShots();check();result_();ckDraw()}
 function resetAcc(){af.reset();editAcc=null;$('at').textContent='Add an account'}
 function keep(){try{localStorage.setItem('tradebook',JSON.stringify(trades));localStorage.setItem('tradebook-meta',JSON.stringify(meta))}catch(e){say('This browser can’t save. Export a CSV before closing.')}}
 async function put(isMeta,id,data){
@@ -757,7 +929,7 @@ f.onsubmit=async ev=>{
     if(editing&&['Open','Pending'].includes(F('status').value)&&(await fresh(editing))?.status!==F('status').value)throw 0;
     while(pending.length){const up=await assets.upload(pending[0].file);shots.push(up.id);pending.shift()}
     if(!editing&&!stamped){F('date').value=today();F('time').value=new Date().toTimeString().slice(0,5)}
-    const data=Object.fromEntries(KEYS.map(k=>[k,F(k).value.trim()]));data.shots=shots;
+    const data=Object.fromEntries(KEYS.map(k=>[k,F(k).value.trim()]));data.shots=shots;const ck=ckRead(old);if(ck)data.checks=ck;
     const d=data;data.status=newStatus();data.triggeredAt=old?.triggeredAt||(old?.status==='Pending'&&data.status==='Open'?new Date().toISOString():'');
     {const rk=num(data.risk);Object.assign(data,{rrPlan:rrSel>0?String(rrSel):'',slUsd:rk>0?String(rk):'',tpUsd:rrTp(rk,rrSel)>0?String(rrTp(rk,rrSel)):''})}
     if(['Open','Pending'].includes(d.status)&&!(+d.risk>0))throw 1;
@@ -858,7 +1030,7 @@ $('dayview').onclick=$('pends').onclick=$('opens').onclick=$('ideas').onclick=$(
     flight.delete('r'+r);if(b?.isConnected)busyBtn(b,0);
   }
   if(c)startClose(c);
-  if(e){const t=norm(trades.find(x=>x.id===e));reset();editing=e;stamped=true;drawTf(t.tf);KEYS.forEach(k=>{F(k).value=t[k]??''});if(!F('otype').value)F('otype').value='Market Order';syncPct();rrSel=+t.rrPlan>0?+t.rrPlan:0;$('rrcustom').value=rrSel&&![2,3,4,5].includes(rrSel)?'1:'+rrSel:'';shots=[...(t.shots||[])];drawShots();lock(t.status);check();result_();$('more').open=true;go('form')}
+  if(e){const t=norm(trades.find(x=>x.id===e));reset();editing=e;stamped=true;drawTf(t.tf);KEYS.forEach(k=>{F(k).value=t[k]??''});if(!F('otype').value)F('otype').value='Market Order';syncPct();rrSel=+t.rrPlan>0?+t.rrPlan:0;$('rrcustom').value=rrSel&&![2,3,4,5].includes(rrSel)?'1:'+rrSel:'';shots=[...(t.shots||[])];drawShots();lock(t.status);check();result_();ckDraw(t.checks);$('more').open=true;go('form')}
   if(d){
     if(flight.has('d'+d))return;
     if(armed!==d){armed=d;render();return}
@@ -930,6 +1102,39 @@ $('gf').onsubmit=async ev=>{ev.preventDefault();if(flight.has('goals'))return;fl
   try{await put(true,'goals',{type:'goals',map:{...meta.find(m=>m.id==='goals')?.map,[cur]:{profit:E.profit.value,max:E.max.value,plan:E.plan.value}}});toast('Goals saved.')}catch(e){fail()}
   flight.delete('goals');busyBtn($('gsave'),0)};
 const drawer=o=>{document.body.classList.toggle('drawer',o);$('burger').setAttribute('aria-expanded',o)};
+$('more').onclick=()=>{};
+// ---- pill navigation ----
+let navCur='dashboard',navKey='';
+const NAVITEMS=[...document.querySelectorAll('#nav a')].map(a=>({id:a.getAttribute('href').slice(1),label:a.title||a.textContent.trim(),icon:a.querySelector('svg').outerHTML}));
+const SHORT={weekly:'Review',gallery:'Gallery',dashboard:'Home',open:'Open',pending:'Pending',closed:'Closed',history:'History',analytics:'Stats',reports:'Reports',calendar:'Calendar',score:'Score',playbook:'Playbook',mistakes:'Mistakes',withdrawals:'Payouts',prop:'Prop',goals:'Goals',psychology:'Mindset',preferences:'Settings'};
+const NAVDEF=['dashboard','open','pending','history'],NAVMAX=5,navItem=id=>NAVITEMS.find(n=>n.id===id);
+function navMain(){let l=meta.find(m=>m.id==='nav')?.main;if(!l){try{l=JSON.parse(localStorage.getItem('tradbook-nav'))}catch(e){}}
+  l=(l||NAVDEF).filter((id,i,a)=>navItem(id)&&a.indexOf(id)===i);if(l[0]!=='dashboard')l=['dashboard',...l.filter(x=>x!=='dashboard')];return l.slice(0,NAVMAX)}
+async function saveNav(l){try{localStorage.setItem('tradbook-nav',JSON.stringify(l))}catch(e){}try{await put(true,'nav',{type:'nav',main:l})}catch(e){fail()}navKey='';buildNav();drawNavSettings()}
+function buildNav(){const main=navMain(),k=main.join();if(k===navKey)return;navKey=k;
+  $('pill').innerHTML='<span class="ind" aria-hidden="true"></span>'+main.map(id=>`<a href="#${id}" data-nav="${id}">${navItem(id).icon}<span>${SHORT[id]||navItem(id).label}</span></a>`).join('')+'<button type="button" id="moreBtn" data-nav="more" aria-haspopup="menu" aria-expanded="false" aria-controls="moremenu"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>More</span></button>';
+  $('moremenu').innerHTML=NAVITEMS.filter(n=>!main.includes(n.id)).map(n=>`<a role="menuitem" href="#${n.id}" title="${n.label}">${n.icon}<span>${SHORT[n.id]||n.label}</span></a>`).join('')+'<div class="sep"></div><button type="button" role="menuitem" id="mlogout"><svg class="i" viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg><span>Log out</span></button>';
+  placeInd(true)}
+function placeInd(instant){const pill=$('pill'),ind=pill.querySelector('.ind');if(!ind)return;const key=navMain().includes(navCur)?navCur:'more',el=pill.querySelector(`[data-nav="${key}"]`);if(!el)return;
+  pill.querySelectorAll('[data-nav]').forEach(e=>e.removeAttribute('aria-current'));el.setAttribute('aria-current','page');
+  if(instant)ind.style.transition='none';ind.style.width=el.offsetWidth+'px';ind.style.transform=`translateX(${el.offsetLeft}px)`;if(instant){void ind.offsetWidth;ind.style.transition=''}}
+function openMore(){const b=$('moreBtn'),m=$('moremenu');m.hidden=false;const r=b.getBoundingClientRect(),w=Math.min(320,innerWidth-16),left=Math.min(Math.max(8,r.right-w),innerWidth-w-8);
+  const up=r.top>innerHeight/2;m.classList.toggle('up',up);Object.assign(m.style,up?{width:w+'px',left:left+'px',top:'auto',bottom:(innerHeight-r.top+8)+'px',maxHeight:(r.top-20)+'px'}:{width:w+'px',left:left+'px',bottom:'auto',top:(r.bottom+8)+'px',maxHeight:(innerHeight-r.bottom-20)+'px'});m.style.setProperty('--ox',(r.left+r.width/2-left)+'px');m.style.transformOrigin=`var(--ox) ${up?'bottom':'top'}`;
+  m.classList.remove('open');void m.offsetWidth;m.classList.add('open');b.setAttribute('aria-expanded','true')}
+function closeMore(){const m=$('moremenu');if(m.hidden)return;m.hidden=true;$('moreBtn')?.setAttribute('aria-expanded','false')}
+$('pill').onclick=ev=>{if(ev.target.closest('#moreBtn'))$('moremenu').hidden?openMore():closeMore()};
+$('moremenu').onclick=ev=>{const x=ev.target.closest('a,#mlogout');if(!x)return;closeMore();if(x.id==='mlogout')document.getElementById('logout')?.click()};
+document.addEventListener('click',ev=>{if(!ev.target.closest('#moremenu,#moreBtn'))closeMore()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('moremenu').hidden){closeMore();$('moreBtn').focus()}});
+window.addEventListener('resize',()=>{closeMore();placeInd(true)});
+if(window.ResizeObserver)new ResizeObserver(()=>placeInd(true)).observe($('pill'));document.fonts?.ready.then(()=>placeInd(true));
+function drawNavSettings(){const main=navMain(),all=[...main,...NAVITEMS.map(n=>n.id).filter(id=>!main.includes(id))];
+  $('navset').innerHTML=all.map((id,i)=>{const n=navItem(id),on=i<main.length;return `<div class="navrow${on?' on':''}"><span class="nl">${n.icon}${n.label}</span><span class="nb">${on?`<button type="button" data-nu="${id}" aria-label="Move ${n.label} earlier" ${i<2?'disabled':''}>↑</button><button type="button" data-nd="${id}" aria-label="Move ${n.label} later" ${i===main.length-1||id==='dashboard'?'disabled':''}>↓</button>`:''}<button type="button" data-nt="${id}" ${id==='dashboard'?'disabled':''}>${on?'Remove':'Add to bar'}</button></span></div>`}).join('')}
+$('navset').onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const l=navMain(),{nu,nd,nt}=b.dataset;
+  if(nt){const at=l.indexOf(nt);if(at>-1)l.splice(at,1);else if(l.length>=NAVMAX)return toast('The bar holds up to 5 sections. Remove one first.','err');else l.push(nt)}
+  const id=nu||nd;if(id){const at=l.indexOf(id),to=at+(nu?-1:1);if(to<1||to>=l.length)return;[l[at],l[to]]=[l[to],l[at]]}
+  saveNav(l)};
+$('navreset').onclick=()=>saveNav([...NAVDEF]);
 $('burger').onclick=()=>drawer(true);$('shade').onclick=()=>drawer(false);
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')drawer(false)});
 const mini=on=>{document.body.classList.toggle('mini',on);$('collapse').textContent=on?'»':'«';$('collapse').setAttribute('aria-label',on?'Expand sidebar':'Collapse sidebar');if(on)document.querySelectorAll('.grp').forEach(d=>d.open=true)};
@@ -980,6 +1185,55 @@ function local(){
     const el=$(id);if(!el)return;
     Object.defineProperty(el,'innerHTML',{configurable:true,get(){return d.get.call(this)},set(v){v=String(v);if(this._h===v)return;this._h=v;d.set.call(this,v)}})})})();
 $('shotbox').hidden=$('afterbox').hidden=$('exbox').hidden=true;renderNow();reset();resetW();route();
+// Pre-trade checklist: rules live in one settings record, each trade keeps its own copy.
+function ckItems(){return meta.find(m=>m.id==='checklist')?.items||[]}
+function ckDraw(saved){const rules=saved?.rules||ckItems();$('ck').hidden=!rules.length;
+  $('cklist').innerHTML=rules.map(r=>`<label class="ckrow"><input type="checkbox" value="${esc(r)}" ${saved?.done.includes(r)?'checked':''}><span>${esc(r)}</span></label>`).join('')}
+function ckRead(old){const b=[...$('cklist').querySelectorAll('input')],done=b.filter(x=>x.checked).map(x=>x.value);
+  if(!b.length||(old&&!old.checks&&!done.length))return null;return {rules:b.map(x=>x.value),done}}
+function ckFill(){const t=$('ckf').elements.items;if(document.activeElement!==t&&!t.dataset.dirty)t.value=ckItems().join('\n')}
+function ckStats(list){const has=list.filter(t=>t.checks),all=t=>t.checks.done.length===t.checks.rules.length;
+  const row=(name,v)=>{const net=v.reduce((s,t)=>s+ +t.pnl,0);return `<div class="t row"><span>${name}: ${v.length} trade${v.length===1?'':'s'}${v.length?', '+Math.round(v.filter(t=>+t.pnl>0).length/v.length*100)+'% win rate':''}</span><b class="${cls(net)}">${money(net)}</b></div>`};
+  $('ckstats').innerHTML=has.length?row('All rules ticked',has.filter(all))+row('Rules missed',has.filter(t=>!all(t))):'<p>Add rules in Settings, then tick them when you log a trade.</p>'}
+$('ckf').oninput=()=>$('ckf').elements.items.dataset.dirty='1';
+$('ckf').onsubmit=async ev=>{ev.preventDefault();const t=$('ckf').elements.items,items=[...new Set(t.value.split('\n').map(s=>s.trim()).filter(Boolean))];
+  try{await put(true,'checklist',{type:'checklist',items});delete t.dataset.dirty;if(!editing)ckDraw();toast('Checklist saved.')}catch(e){fail()}};
+var wkOff=0,wkShown='',limitSaid='',galHtml='',stratHtml='';
+function rec(id){return meta.find(m=>m.id===id)||{}}
+function shiftDay(s,n){const d=new Date(s+'T12:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function extraDraw(){
+  const page=document.body.dataset.v,list=inAcc(cur),now=today(),L=rec('limits'),lf=$('lmf').elements;
+  if(!$('lmf').contains(document.activeElement)&&!$('lmf').dataset.dirty){lf.loss.value=L.loss||'';lf.trades.value=L.trades||''}
+  const net=list.filter(t=>t.status==='Closed'&&day(t)===now).reduce((s,t)=>s+ +t.pnl,0),count=list.filter(t=>t.status!=='Pending'&&t.date===now).length,w=[];
+  if(+L.loss>0&&-net>=+L.loss)w.push(`Daily loss limit reached: down ${money(-net)} today (limit ${money(+L.loss)}).`);
+  if(+L.trades>0&&count>=+L.trades)w.push(`Daily trade limit reached: ${count} of ${+L.trades} trades today.`);
+  const msg=w.join(' ');$('limit').hidden=!msg;$('limit').textContent=msg?msg+' Consider stopping for the day.':'';
+  if(msg&&msg!==limitSaid)toast(msg,'err');limitSaid=msg;
+  if(page==='weekly'){
+    const from=shiftDay(now,-((new Date(now+'T12:00Z').getUTCDay()+6)%7)+wkOff*7),to=shiftDay(from,6),inWk=d=>d>=from&&d<=to;
+    const c=list.filter(t=>t.status==='Closed'&&inWk(day(t))).sort((a,b)=>b.pnl-a.pnl),total=c.reduce((s,t)=>s+ +t.pnl,0),ids=new Set(list.map(t=>t.id)),miss={};
+    meta.filter(m=>m.type==='miss'&&inWk(m.at)&&(!m.trade||ids.has(m.trade))).forEach(m=>miss[m.kind]=(miss[m.kind]||0)+1);
+    const top=Object.entries(miss).sort((a,b)=>b[1]-a[1])[0],line=(k,v,cl='')=>`<div class="t row"><span>${k}</span><b class="${cl}">${v}</b></div>`,tr=t=>`${esc(t.pair)} ${money(+t.pnl)}`;
+    $('wklabel').textContent=from+' to '+to;$('wknext').disabled=wkOff>=0;
+    $('wkout').innerHTML=line('Closed trades',c.length)+line('Net profit/loss',money(total),cls(total))+line('Win rate',c.length?Math.round(c.filter(t=>result(t)==='Win').length/c.length*100)+'%':'–')
+      +line('Best trade',c.length?tr(c[0]):'–',cls(+c[0]?.pnl))+line('Worst trade',c.length?tr(c.at(-1)):'–',cls(+c.at(-1)?.pnl))+line('Biggest mistake',top?`${esc(top[0])} (${top[1]} time${top[1]>1?'s':''})`:'None logged');
+    const t=$('wkf').elements.focus,key='focus-'+cur+'-'+from;
+    if(wkShown!==key||(!t.dataset.dirty&&document.activeElement!==t)){t.value=rec(key).text||'';delete t.dataset.dirty;wkShown=key}
+  }
+  if(page==='gallery'){
+    const s=$('gstrat'),names=[...new Set(list.map(stratName).filter(Boolean))],opts='<option value="">All strategies</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    if(opts!==stratHtml){const v=s.value;s.innerHTML=stratHtml=opts;s.value=names.includes(v)?v:''}
+    const r=$('gres').value,items=list.filter(t=>(!s.value||stratName(t)===s.value)&&(!r||(r==='Open'?t.status==='Open':result(t)===r)))
+      .sort((a,b)=>day(b).localeCompare(day(a))).flatMap(t=>[...(t.shots||[]),...(t.after||[])].map(i=>({t,i})));
+    const html=items.map(({t,i})=>`<figure><a href="/_blob/${esc(i)}" target="_blank"><img src="/_blob/${esc(i)}" alt="${esc(t.pair)} chart" loading="lazy"></a><figcaption>${esc(day(t))} ${esc(t.pair)} <b class="${cls(+t.pnl)}">${t.status==='Closed'?money(+t.pnl):esc(t.status)}</b></figcaption></figure>`).join('')||'<p>No screenshots match. Add one to a trade to see it here.</p>';
+    if(html!==galHtml)$('gal').innerHTML=galHtml=html;
+  }}
+$('wkprev').onclick=()=>{wkOff--;render()};$('wknext').onclick=()=>{wkOff++;render()};
+$('gstrat').onchange=$('gres').onchange=()=>render();
+$('wkf').oninput=()=>$('wkf').elements.focus.dataset.dirty='1';
+$('wkf').onsubmit=async ev=>{ev.preventDefault();const t=$('wkf').elements.focus;try{await put(true,wkShown,{type:'focus',text:t.value.trim()});delete t.dataset.dirty;toast('Focus saved.')}catch(e){fail()}};
+$('lmf').oninput=()=>$('lmf').dataset.dirty='1';
+$('lmf').onsubmit=async ev=>{ev.preventDefault();const E=$('lmf').elements;try{delete $('lmf').dataset.dirty;document.activeElement.blur();await put(true,'limits',{type:'limits',loss:E.loss.value,trades:E.trades.value});toast('Limits saved.')}catch(e){$('lmf').dataset.dirty='1';fail()}};
 (async()=>{
   const c=window.claude;
   if(!c?.use)return local();
