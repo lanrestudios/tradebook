@@ -442,12 +442,16 @@ body.mini nav#nav a:hover::after{color:var(--card)!important}
 #pill a,#pill button,#moremenu a,#moremenu button{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #pill a:focus:not(:focus-visible),#pill button:focus:not(:focus-visible),#pill a:active,#pill button:active:not(:disabled){outline:0;background:transparent}
 #stats #tc{border:1px solid var(--line);font:inherit;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;cursor:pointer}#tc small{color:var(--acc);font-size:12px}#stats #tc .all1,#stats.all #tc .wk1{display:none}#stats.all #tc .all1{display:block}
+:root[data-mode=dark][data-black]{--bg:#000;--card:#000;--soft:#141414;--ink:#dbdbdb;--mute:#8c8c8c;--line:#2e2e2e;--tint:#2e2e2e;--acc:#a99fff;--up:#22ab94;--down:#f7525f;--upbg:#08261f;--downbg:#2b0e11;--field:#141414;--buy:#22ab94;--sell:#f7525f}
+:root[data-black] #pill{background:#1f1f1ff5;border-color:#1f1f1f}
+:root[data-black] :is(dialog,#moremenu,.toast,.dd-menu){background:#1f1f1f}
 #mode#mode{display:block!important;visibility:visible!important;position:absolute;top:8px;right:14px;z-index:1000;min-height:34px;padding:4px 12px;font-size:13px;border-radius:999px}
 </style>
 <button type="button" id="mode"></button>
-<script>(()=>{const r=document.documentElement,b=document.getElementById('mode'),set=m=>{r.dataset.mode=m;b.textContent=m==='dark'?'Light mode':'Dark mode';document.querySelector('meta[name=theme-color]')?.setAttribute('content',m==='dark'?'#0f111a':'#ffffff')};
-let m='light';try{m=localStorage.getItem('tradbook-mode')||m}catch(e){}set(m);
-b.onclick=()=>{const n=r.dataset.mode==='dark'?'light':'dark';set(n);try{localStorage.setItem('tradbook-mode',n)}catch(e){}}})()</script>
+<script>(()=>{const r=document.documentElement,b=document.getElementById('mode'),modes=['light','dark','black'],label={light:'Light mode',dark:'Dark mode',black:'Black mode'};let cur='light';
+const set=m=>{cur=modes.includes(m)?m:'light';r.dataset.mode=cur==='light'?'light':'dark';r.toggleAttribute('data-black',cur==='black');b.textContent=label[modes[(modes.indexOf(cur)+1)%3]];document.querySelector('meta[name=theme-color]')?.setAttribute('content',{light:'#ffffff',dark:'#0f111a',black:'#000000'}[cur])};
+try{cur=localStorage.getItem('tradbook-mode')||cur}catch(e){}set(cur);
+b.onclick=()=>{set(modes[(modes.indexOf(cur)+1)%3]);try{localStorage.setItem('tradbook-mode',cur)}catch(e){}}})()</script>
 <header id="bar"><button type="button" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav">☰</button><a class="brandlink" href="#dashboard" aria-label="TradBook home"><img class="logo" src="logo.png" alt="TradBook"></a><nav id="pill" aria-label="Main navigation"><span class="ind" aria-hidden="true"></span></nav></header>
 <div id="moremenu" role="menu" aria-label="More sections" hidden></div>
 <div class="shell">
